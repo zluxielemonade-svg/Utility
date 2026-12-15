@@ -10,31 +10,44 @@
   }, 1400);
 
   // ---------- DATA / CONFIG ----------
-  const CATEGORIES = [
-    { name: 'Pruebas de COVID', slug: 'covid-test', icon: 'fa-virus-covid', desc: 'Pruebas de detección SARS-CoV-2 acreditadas y de alta sensibilidad.' },
-    { name: 'Equipo de Protección COVID', slug: 'covid-ppe', icon: 'fa-head-side-mask', desc: 'Protección clínica para entornos de riesgo y cuidado de la salud.' },
-    { name: 'Insumos Médicos', slug: 'medico', icon: 'fa-stethoscope', desc: 'Equipo e insumos médicos para clínicas, hospitales y consultorios.' },
-    { name: 'Insumos de Laboratorio', slug: 'lab', icon: 'fa-flask-vial', desc: 'Material y suministros confiables para laboratorio.' },
-    { name: 'Equipo de Protección Personal', slug: 'epp', icon: 'fa-helmet-safety', desc: 'EPP certificado para proteger a tu equipo de trabajo.' },
-    { name: 'Insumos Industriales', slug: 'industrial', icon: 'fa-industry', desc: 'Soluciones de mantenimiento, ferretería industrial y herramentales.' },
-    { name: 'Soluciones de Empaque', slug: 'empaque', icon: 'fa-boxes-packing', desc: 'Cajas, tarimas y empaque a la medida para tu operación.' },
-    { name: 'Soluciones de Limpieza', slug: 'limpieza', icon: 'fa-pump-soap', desc: 'Artículos de limpieza y jarciería por menudeo y mayoreo.' },
-    { name: 'Utility Technology', slug: 'tech', icon: 'fa-video', desc: 'Videovigilancia, seguridad, redes y soluciones tecnológicas.' }
-  ];
+  const FALLBACK_IMG = 'product-placeholder.svg';
 
-  const CATEGORY_ICONS = Object.fromEntries(CATEGORIES.map(c => [c.name, c.icon]));
-  const CATEGORY_DESCS = Object.fromEntries(CATEGORIES.map(c => [c.name, c.desc]));
-  const FALLBACK_IMG = 'https://utilityfactors.com/wp-content/uploads/2021/02/Logo-Horizontal-500-Blanco.png';
+  // Products come from products.js (generated from "PRECIOS MAYO 2026 UTILITY FARMA.xlsx").
+  const allProducts = (window.PRODUCTS || []).map((p, i) => {
+    const id = String(p.id || p.code || (i + 1));
+    const category = String(p.cat || p.lab || 'Utility Farma');
+    return {
+      id,
+      code: String(p.code || id),
+      name: String(p.name || 'Producto sin nombre'),
+      category,
+      catSlug: p.catSlug || slugify(category),
+      img: p.img || FALLBACK_IMG,
+      url: p.url || `producto.html?id=${encodeURIComponent(id)}`,
+      lab: String(p.lab || category),
+      tax: String(p.tax || ''),
+      stock: Number(p.stock) || 0,
+      price: Number(p.price) || 0
+    };
+  });
 
-  // Products come from products.js (global PRODUCTS)
-  const allProducts = (window.PRODUCTS || []).map((p, i) => ({
-    id: i + 1,
-    name: p.name,
-    category: p.cat,
-    catSlug: p.catSlug,
-    img: p.img || FALLBACK_IMG,
-    url: p.url || '#'
-  }));
+  const productMap = new Map(allProducts.map(p => [p.id, p]));
+
+  const LAB_COUNTS = allProducts.reduce((acc, p) => {
+    acc[p.category] = (acc[p.category] || 0) + 1;
+    return acc;
+  }, {});
+
+  // Categories are generated only from labs present in the uploaded Excel.
+  const CATEGORIES = Object.keys(LAB_COUNTS)
+    .sort((a, b) => LAB_COUNTS[b] - LAB_COUNTS[a] || a.localeCompare(b, 'es'))
+    .map(name => ({
+      name,
+      slug: slugify(name),
+      icon: 'fa-pills',
+      desc: `Productos de ${name}. Precios en MXN y disponibilidad actualizada.`
+    }));
+  const CATEGORY_NAMES = new Set(CATEGORIES.map(c => c.name));
 
   // ---------- STATE ----------
   const state = {
@@ -63,9 +76,29 @@
   function getCartCount(){ return state.cart.reduce((s,i)=>s+i.qty,0); }
   function saveCart(){ localStorage.setItem('uf_cart', JSON.stringify(state.cart)); }
   function loadCart(){
-    try { return JSON.parse(localStorage.getItem('uf_cart') || '[]'); } catch(e){ return []; }
+    try {
+      const saved = JSON.parse(localStorage.getItem('uf_cart') || '[]');
+      if (!Array.isArray(saved)) return [];
+      return saved
+        .filter(item => item && productMap.has(String(item.id)) && Number(item.qty) > 0)
+        .map(item => ({
+          id: String(item.id),
+          name: getProductById(item.id).name,
+          category: getProductById(item.id).category,
+          img: getProductById(item.id).img,
+          qty: Math.min(9999, parseInt(item.qty, 10) || 1),
+          purchaseType: ['Menudeo','Mayoreo','Mixto'].includes(item.purchaseType) ? item.purchaseType : 'Menudeo'
+        }));
+    } catch(e){ return []; }
   }
-  function getProductById(id){ return allProducts.find(p => p.id === id); }
+  function getProductById(id){ return productMap.get(String(id)); }
+  function getItemPrice(item){
+    const p = getProductById(item.id);
+    return p ? p.price : (Number(item.price) || 0);
+  }
+  function getCartSubtotal(){
+    return state.cart.reduce((sum, item) => sum + getItemPrice(item) * (Number(item.qty) || 0), 0);
+  }
 
   // ---------- CART ----------
   function addToCart(productId, qty = 1, purchaseType = 'Menudeo') {
@@ -77,9 +110,11 @@
     } else {
       state.cart.push({
         id: product.id,
+        code: product.code,
         name: product.name,
         category: product.category,
         img: product.img,
+        price: product.price,
         qty: qty,
         purchaseType: purchaseType
       });
@@ -122,7 +157,7 @@
     badge.textContent = count;
     badge.classList.toggle('empty', count === 0);
     $('cartItemsCount').textContent = count;
-    $('cartTotal').textContent = count > 0 ? 'A cotizar' : '$0.00';
+    $('cartTotal').textContent = count > 0 ? formatMoney(getCartSubtotal()) : '$0.00';
 
     if (state.cart.length === 0) {
       container.innerHTML = `
@@ -149,7 +184,7 @@
               <input type="number" min="1" value="${item.qty}" data-cart-qty="${item.id}" data-ptype="${escapeHtml(item.purchaseType)}" aria-label="Cantidad">
               <button type="button" aria-label="Más" data-cart-inc="${item.id}" data-ptype="${escapeHtml(item.purchaseType)}">+</button>
             </div>
-            <span class="cart-item-price">A cotizar</span>
+            <span class="cart-item-price">${formatMoney(getItemPrice(item) * item.qty)}</span>
           </div>
           <button class="cart-remove" data-cart-remove="${item.id}" data-ptype="${escapeHtml(item.purchaseType)}"><i class="fa-solid fa-trash-can"></i> Quitar</button>
         </div>
@@ -158,16 +193,16 @@
 
     // wire events
     container.querySelectorAll('[data-cart-dec]').forEach(btn => {
-      btn.addEventListener('click', () => updateCartQty(Number(btn.dataset.cartDec), btn.dataset.ptype, -1));
+      btn.addEventListener('click', () => updateCartQty(btn.dataset.cartDec, btn.dataset.ptype, -1));
     });
     container.querySelectorAll('[data-cart-inc]').forEach(btn => {
-      btn.addEventListener('click', () => updateCartQty(Number(btn.dataset.cartInc), btn.dataset.ptype, 1));
+      btn.addEventListener('click', () => updateCartQty(btn.dataset.cartInc, btn.dataset.ptype, 1));
     });
     container.querySelectorAll('[data-cart-qty]').forEach(inp => {
-      inp.addEventListener('change', () => setCartQty(Number(inp.dataset.cartQty), inp.dataset.ptype, parseInt(inp.value, 10)));
+      inp.addEventListener('change', () => setCartQty(inp.dataset.cartQty, inp.dataset.ptype, parseInt(inp.value, 10)));
     });
     container.querySelectorAll('[data-cart-remove]').forEach(btn => {
-      btn.addEventListener('click', () => removeFromCart(Number(btn.dataset.cartRemove), btn.dataset.ptype));
+      btn.addEventListener('click', () => removeFromCart(btn.dataset.cartRemove, btn.dataset.ptype));
     });
   }
 
@@ -195,9 +230,10 @@
   // ---------- CATEGORIES RENDER ----------
   function renderCategories() {
     const grid = $('categoriesGrid');
-    grid.innerHTML = CATEGORIES.map((c, idx) => {
-      const count = allProducts.filter(p => p.category === c.name).length;
-      const featured = c.name === 'Insumos Médicos' ? 'featured' : '';
+    if (!grid) return;
+    grid.innerHTML = CATEGORIES.slice(0, 8).map((c, idx) => {
+      const count = LAB_COUNTS[c.name] || 0;
+      const featured = idx === 0 ? 'featured' : '';
       return `
         <a class="category-card ${featured} reveal" style="transition-delay:${Math.min(idx*0.05,0.4)}s" href="tienda.html?cat=${encodeURIComponent(c.name)}" data-cat="${escapeHtml(c.name)}">
           <div class="category-icon"><i class="fa-solid ${c.icon}"></i></div>
@@ -207,17 +243,7 @@
         </a>`;
     }).join('');
 
-    grid.querySelectorAll('[data-cat]').forEach(card => {
-      card.addEventListener('click', (e) => {
-        e.preventDefault();
-        const cat = card.dataset.cat;
-        state.category = cat;
-        state.page = 1;
-        syncCategoryFilters();
-        renderProducts();
-        document.querySelector('#tienda').scrollIntoView({behavior:'smooth'});
-      });
-    });
+    // Categories navigate to tienda.html?cat=... so filters work on the shop page.
     // trigger reveal for dynamically added cards
     requestAnimationFrame(() => {
       grid.querySelectorAll('.reveal').forEach((el, i) => {
@@ -235,7 +261,7 @@
     if (state.search) {
       const q = state.search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       list = list.filter(p => {
-        const hay = (p.name + ' ' + p.category).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        const hay = (p.name + ' ' + p.code + ' ' + p.category + ' ' + p.tax).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
         return hay.includes(q);
       });
     }
@@ -243,6 +269,10 @@
       list.sort((a,b) => a.name.localeCompare(b.name, 'es'));
     } else if (state.sort === 'za') {
       list.sort((a,b) => b.name.localeCompare(a.name, 'es'));
+    } else if (state.sort === 'price-asc') {
+      list.sort((a,b) => a.price - b.price);
+    } else if (state.sort === 'price-desc') {
+      list.sort((a,b) => b.price - a.price);
     } else {
       // featured: keep original order but stable
     }
@@ -251,23 +281,23 @@
 
   function renderCategoryFilters() {
     const container = $('categoryFilters');
-    const cats = CATEGORIES.map(c => {
-      const count = allProducts.filter(p => p.category === c.name).length;
-      return {name: c.name, count};
-    });
+    if (!container) return;
+    const cats = CATEGORIES.map(c => ({ name: c.name, count: LAB_COUNTS[c.name] || 0 }));
+    const normalizeText = value => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     container.innerHTML = `
-      <label class="filter-item">
+      <label class="filter-item filter-all">
         <input type="radio" name="catFilter" value="all" ${state.category === 'all' ? 'checked' : ''}>
         <span>Todas las categorías</span>
-        <span class="count">${allProducts.length}</span>
+        <span class="count">${allProducts.length.toLocaleString('es-MX')}</span>
       </label>
       ${cats.map(c => `
-        <label class="filter-item">
+        <label class="filter-item" data-lab="${escapeHtml(normalizeText(c.name))}">
           <input type="radio" name="catFilter" value="${escapeHtml(c.name)}" ${state.category === c.name ? 'checked' : ''}>
           <span>${escapeHtml(c.name)}</span>
-          <span class="count">${c.count}</span>
+          <span class="count">${c.count.toLocaleString('es-MX')}</span>
         </label>
       `).join('')}
+      <p class="filter-empty" id="labFilterEmpty" hidden>Sin laboratorios con ese nombre.</p>
     `;
     container.querySelectorAll('input[name="catFilter"]').forEach(inp => {
       inp.addEventListener('change', () => {
@@ -277,6 +307,18 @@
         renderActiveFilters();
         updateShopUrl();
       });
+    });
+    const labInput = $('labFilterInput');
+    if (labInput) labInput.addEventListener('input', () => {
+      const q = normalizeText(labInput.value.trim());
+      let visible = 0;
+      container.querySelectorAll('.filter-item:not(.filter-all)').forEach(label => {
+        const show = !q || (label.dataset.lab || '').includes(q);
+        label.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      const empty = $('labFilterEmpty');
+      if (empty) empty.hidden = visible > 0;
     });
   }
 
@@ -291,6 +333,7 @@
     const params = new URLSearchParams();
     if (state.category && state.category !== 'all') params.set('cat', state.category);
     if (state.search) params.set('q', state.search);
+    if (state.sort && state.sort !== 'featured') params.set('sort', state.sort);
     if (state.page > 1) params.set('page', String(state.page));
     const q = params.toString();
     const url = 'tienda.html' + (q ? '?' + q : '');
@@ -300,10 +343,15 @@
   function applyUrlState() {
     const cat = getParam('cat');
     const q = getParam('q');
+    const sort = getParam('sort');
     const focus = getParam('focus');
     const pg = parseInt(getParam('page'), 10);
-    if (cat && CATEGORIES.some(c => c.name === cat)) state.category = cat;
+    if (cat && CATEGORY_NAMES.has(cat)) state.category = cat;
     if (q) { state.search = q; const si=$('searchInput'); if(si){ si.value=q; const sc=$('searchClear'); if(sc) sc.classList.toggle('show', !!q); } }
+    if (['az','za','price-asc','price-desc'].includes(sort)) {
+      state.sort = sort;
+      const ss = $('sortSelect'); if (ss) ss.value = sort;
+    }
     if (pg > 1) state.page = pg;
     if (focus === 'search') { setTimeout(()=>{ const si=$('searchInput'); if(si) si.focus(); }, 400); }
   }
@@ -329,6 +377,7 @@
 
   function renderProducts() {
     const grid = $('productsGrid');
+    if (!grid) return;
     const filtered = getFilteredProducts();
     const total = filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / state.perPage));
@@ -336,7 +385,8 @@
     const start = (state.page - 1) * state.perPage;
     const pageItems = filtered.slice(start, start + state.perPage);
 
-    $('resultsCount').textContent = `${total} producto${total === 1 ? '' : 's'}`;
+    const resultsCount = $('resultsCount');
+    if (resultsCount) resultsCount.textContent = `${total} producto${total === 1 ? '' : 's'}`;
     renderActiveFilters();
 
     if (pageItems.length === 0) {
@@ -346,7 +396,8 @@
           <h3>No encontramos productos</h3>
           <p>Prueba con otra búsqueda o limpia los filtros para ver más resultados.</p>
         </div>`;
-      $('pagination').innerHTML = '';
+      const paginationEmpty = $('pagination');
+      if (paginationEmpty) paginationEmpty.innerHTML = '';
       return;
     }
 
@@ -360,8 +411,8 @@
           <div class="product-cat">${escapeHtml(p.category)}</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
-            <div class="product-price">Precio <span>a cotizar</span></div>
-            <div class="product-stock"><i class="fa-solid fa-circle"></i> Disponible</div>
+            <div class="product-price">${formatMoney(p.price)}</div>
+            <div class="product-stock ${p.stock > 0 ? '' : 'out'}"><i class="fa-solid fa-circle"></i> ${p.stock > 0 ? 'Disponible' : 'Sin existencia'}</div>
           </div>
         </div>
         <div class="product-actions">
@@ -373,7 +424,7 @@
 
     // wire
     grid.querySelectorAll('[data-add]').forEach(btn => {
-      btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); addToCart(Number(btn.dataset.add), 1, 'Menudeo'); });
+      btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); addToCart(btn.dataset.add, 1, 'Menudeo'); });
     });
 
     renderPagination(totalPages);
@@ -434,13 +485,17 @@
       <div class="modal-product-info">
         <p class="modal-product-cat">${escapeHtml(p.category)}</p>
         <h2 class="modal-product-title">${escapeHtml(p.name)}</h2>
+        <div class="detail-price-wrap">
+          <div class="detail-price">${formatMoney(p.price)}</div>
+          <div class="detail-price-note">Precio en MXN · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
+        </div>
         <p class="modal-product-desc">
-          Producto disponible para venta por <strong>menudeo y mayoreo</strong>. Agrega la cantidad que necesitas y nuestro equipo confirmará precio y disponibilidad según tu volumen.
+          Producto del laboratorio <strong>${escapeHtml(p.lab)}</strong>, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.
         </p>
         <div class="modal-product-meta">
           <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> Menudeo y mayoreo</span>
           <span class="meta-pill"><i class="fa-solid fa-truck-fast"></i> Envío disponible</span>
-          <span class="meta-pill"><i class="fa-solid fa-circle-check"></i> Disponible</span>
+          <span class="meta-pill"><i class="fa-solid ${p.stock > 0 ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${p.stock > 0 ? `${p.stock} disponibles` : 'Sin existencia'}</span>
         </div>
         <div class="modal-purchase-box">
           <h4>Configura tu pedido</h4>
@@ -460,7 +515,7 @@
             <button class="btn btn-primary" id="modalAddToCart"><i class="fa-solid fa-cart-plus"></i> Agregar al carrito</button>
             <button class="btn btn-outline" id="modalBuyNow"><i class="fa-solid fa-bolt"></i> Comprar ahora</button>
           </div>
-          <p class="modal-note"><i class="fa-solid fa-circle-info"></i> El precio se confirma según la cantidad y el tipo de compra. Te contactaremos para validar el total antes de procesar el pago.</p>
+          <p class="modal-note"><i class="fa-solid fa-circle-info"></i> Precios publicados en MXN. Los precios y existencias pueden cambiar sin previo aviso; el total se confirma antes del cobro.</p>
         </div>
       </div>
     `;
@@ -528,11 +583,12 @@
           <div class="summary-item-name">${escapeHtml(item.name)}</div>
           <div class="summary-item-meta">${escapeHtml(item.purchaseType)} · Cant: ${item.qty}</div>
         </div>
-        <div class="summary-item-price">A cotizar</div>
+        <div class="summary-item-price">${formatMoney(getItemPrice(item) * item.qty)}</div>
       </div>
     `).join('');
-    $('checkoutSubtotal').textContent = state.cart.length ? 'A cotizar' : '$0.00';
-    $('checkoutTotal').textContent = state.cart.length ? 'A cotizar' : '$0.00';
+    const subtotal = getCartSubtotal();
+    $('checkoutSubtotal').textContent = formatMoney(subtotal);
+    $('checkoutTotal').textContent = formatMoney(subtotal);
   }
 
   function getOrderText(orderId, formData) {
@@ -551,11 +607,13 @@
     lines.push('');
     lines.push('PRODUCTOS:');
     state.cart.forEach((item, idx) => {
-      lines.push(`${idx + 1}. ${item.name} | Cant: ${item.qty} | ${item.purchaseType} | Cat: ${item.category}`);
+      const unit = getItemPrice(item);
+      lines.push(`${idx + 1}. ${item.name} | Código: ${item.code || item.id} | Cant: ${item.qty} | P. unit: ${formatMoney(unit)} | Subtotal: ${formatMoney(unit * item.qty)} | Lab: ${item.category}`);
     });
     lines.push('');
     lines.push(`Total de piezas: ${getCartCount()}`);
-    lines.push('Total: A cotizar (confirmar precio por menudeo/mayoreo)');
+    lines.push(`Subtotal: ${formatMoney(getCartSubtotal())} MXN`);
+    lines.push('Envío: por calcular');
     return lines.join('\n');
   }
 
@@ -584,7 +642,7 @@
     const orderText = getOrderText(orderId, data);
 
     // Save order locally (demo / record)
-    const orderRecord = { id: orderId, date: new Date().toISOString(), customer: data, items: state.cart.slice(), total: 'A cotizar' };
+    const orderRecord = { id: orderId, date: new Date().toISOString(), customer: data, items: state.cart.slice(), total: formatMoney(getCartSubtotal()) };
     try {
       const orders = JSON.parse(localStorage.getItem('uf_orders') || '[]');
       orders.unshift(orderRecord);
@@ -603,10 +661,11 @@
 
     // Configure success message based on payment method
     const msg = $('successMessage');
+    const orderSubtotal = formatMoney(getCartSubtotal());
     if (data.paymentMethod === 'Openpay') {
-      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Un asesor confirmará disponibilidad y el total final (menudeo/mayoreo) y te enviará el enlace oficial de pago de Openpay para completar la transacción de forma segura.`;
+      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId} por ${orderSubtotal} MXN. Un asesor confirmará disponibilidad y te enviará el enlace oficial de pago de Openpay para completar la transacción de forma segura.`;
     } else {
-      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Te enviaremos los datos de transferencia/SPEI y el total confirmado por WhatsApp o correo.`;
+      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId} por ${orderSubtotal} MXN. Te enviaremos los datos de transferencia/SPEI y la confirmación por WhatsApp o correo.`;
     }
 
     // clear cart
@@ -724,6 +783,7 @@ ${message}`
           state.page = 1;
           if (clear) clear.classList.toggle('show', state.search.length > 0);
           renderProducts();
+          renderActiveFilters();
           updateShopUrl();
         }, 250);
       });
@@ -733,6 +793,7 @@ ${message}`
         clear.classList.remove('show');
         state.page = 1;
         renderProducts();
+        renderActiveFilters();
         updateShopUrl();
         input.focus();
       });
@@ -753,6 +814,7 @@ ${message}`
       state.sort = e.target.value;
       state.page = 1;
       renderProducts();
+      updateShopUrl();
     });
   }
 
@@ -760,9 +822,9 @@ ${message}`
   function renderFeaturedProducts() {
     const grid = $('featuredProducts');
     if (!grid) return;
-    // pick a nice mix: a few from key categories
+    // pick a nice mix from the labs with the most products in the Excel
     const picks = [];
-    const want = ['Insumos Médicos','Equipo de Protección Personal','Insumos Industriales','Pruebas de COVID','Soluciones de Limpieza','Utility Technology','Soluciones de Empaque'];
+    const want = CATEGORIES.slice(0, 4).map(c => c.name);
     want.forEach(cat => {
       const items = allProducts.filter(p => p.category === cat);
       for (let i=0;i<2 && i<items.length;i++) picks.push(items[i]);
@@ -782,8 +844,8 @@ ${message}`
           <div class="product-cat">${escapeHtml(p.category)}</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
-            <div class="product-price">Precio <span>a cotizar</span></div>
-            <div class="product-stock"><i class="fa-solid fa-circle"></i> Disponible</div>
+            <div class="product-price">${formatMoney(p.price)}</div>
+            <div class="product-stock ${p.stock > 0 ? '' : 'out'}"><i class="fa-solid fa-circle"></i> ${p.stock > 0 ? 'Disponible' : 'Sin existencia'}</div>
           </div>
         </div>
         <div class="product-actions">
@@ -793,7 +855,7 @@ ${message}`
       </article>
     `).join('');
     grid.querySelectorAll('[data-add]').forEach(btn => {
-      btn.addEventListener('click', (e) => { e.preventDefault(); addToCart(Number(btn.dataset.add), 1, 'Menudeo'); });
+      btn.addEventListener('click', (e) => { e.preventDefault(); addToCart(btn.dataset.add, 1, 'Menudeo'); });
     });
   }
 
@@ -801,7 +863,7 @@ ${message}`
   function renderProductDetail() {
     const container = $('productDetail');
     if (!container) return;
-    const id = parseInt(getParam('id'), 10);
+    const id = getParam('id');
     const p = getProductById(id);
     const titleEl = $('productPageTitle');
     const bc = $('breadcrumbProduct');
@@ -830,11 +892,15 @@ ${message}`
       <div class="product-detail-info reveal">
         <p class="modal-product-cat">${escapeHtml(p.category)}</p>
         <h2 class="modal-product-title" style="padding-right:0;">${escapeHtml(p.name)}</h2>
-        <p class="modal-product-desc">Producto disponible para venta por <strong>menudeo y mayoreo</strong>. Agrega la cantidad que necesitas y nuestro equipo confirmará precio y disponibilidad según tu volumen.</p>
+        <div class="detail-price-wrap">
+          <div class="detail-price">${formatMoney(p.price)}</div>
+          <div class="detail-price-note">Precio en MXN · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
+        </div>
+        <p class="modal-product-desc">Producto del laboratorio <strong>${escapeHtml(p.lab)}</strong>, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.</p>
         <div class="modal-product-meta">
           <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> Menudeo y mayoreo</span>
           <span class="meta-pill"><i class="fa-solid fa-truck-fast"></i> Envío a todo México</span>
-          <span class="meta-pill"><i class="fa-solid fa-circle-check"></i> Disponible</span>
+          <span class="meta-pill"><i class="fa-solid ${p.stock > 0 ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${p.stock > 0 ? `${p.stock} disponibles` : 'Sin existencia'}</span>
         </div>
         <div class="modal-purchase-box">
           <h4>Configura tu pedido</h4>
@@ -852,9 +918,9 @@ ${message}`
           </div>
           <div class="modal-actions">
             <button class="btn btn-primary" id="detailAddToCart"><i class="fa-solid fa-cart-plus"></i> Agregar al carrito</button>
-            <a class="btn btn-outline" id="detailWhatsApp" target="_blank" rel="noopener noreferrer" href="https://wa.me/528124747547?text=${encodeURIComponent('Hola, me interesa este producto: ' + p.name)}"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
+            <a class="btn btn-outline" id="detailWhatsApp" target="_blank" rel="noopener noreferrer" href="https://wa.me/528124747547?text=${encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Código ${p.code}, ${formatMoney(p.price)} MXN)`)}"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
           </div>
-          <p class="modal-note"><i class="fa-solid fa-circle-info"></i> El precio se confirma según la cantidad y el tipo de compra. Te contactaremos para validar el total antes de procesar el pago.</p>
+          <p class="modal-note"><i class="fa-solid fa-circle-info"></i> Precios publicados en MXN. Los precios y existencias pueden cambiar sin previo aviso; el total se confirma antes del cobro.</p>
         </div>
         <div class="product-detail-assurance">
           <div class="assurance-item"><i class="fa-solid fa-shield-halved"></i><span>Pago seguro por link oficial</span></div>
@@ -904,8 +970,8 @@ ${message}`
           <div class="product-cat">${escapeHtml(p.category)}</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
-            <div class="product-price">Precio <span>a cotizar</span></div>
-            <div class="product-stock"><i class="fa-solid fa-circle"></i> Disponible</div>
+            <div class="product-price">${formatMoney(p.price)}</div>
+            <div class="product-stock ${p.stock > 0 ? '' : 'out'}"><i class="fa-solid fa-circle"></i> ${p.stock > 0 ? 'Disponible' : 'Sin existencia'}</div>
           </div>
         </div>
         <div class="product-actions">
@@ -915,7 +981,7 @@ ${message}`
       </article>
     `).join('');
     grid.querySelectorAll('[data-add]').forEach(btn => {
-      btn.addEventListener('click', (e) => { e.preventDefault(); addToCart(Number(btn.dataset.add), 1, 'Menudeo'); });
+      btn.addEventListener('click', (e) => { e.preventDefault(); addToCart(btn.dataset.add, 1, 'Menudeo'); });
     });
   }
 
@@ -994,9 +1060,13 @@ ${message}`
     on($('clearFilters'), 'click', () => {
       state.category = 'all';
       state.search = '';
+      state.sort = 'featured';
       state.page = 1;
       const si=$('searchInput'); if(si) si.value='';
       const sc=$('searchClear'); if(sc) sc.classList.remove('show');
+      const ss=$('sortSelect'); if(ss) ss.value='featured';
+      const lab=$('labFilterInput');
+      if(lab){ lab.value=''; lab.dispatchEvent(new Event('input')); }
       syncCategoryFilters();
       renderProducts();
       updateShopUrl();

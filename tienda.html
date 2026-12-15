@@ -84,7 +84,7 @@
     <div class="container page-hero-content reveal">
       <p class="eyebrow hero-eyebrow"><span class="line"></span>Catálogo completo</p>
       <h1>Nuestra <span class="accent">tienda</span></h1>
-      <p class="hero-lead">Encuentra insumos médicos, industriales y tecnológicos. Compra por <strong>menudeo o mayoreo</strong> con atención personalizada.</p>
+      <p class="hero-lead">Explora 16,265 productos con precios publicados. Compra por <strong>menudeo o mayoreo</strong> con atención personalizada.</p>
       <div class="breadcrumb"><a href="index.html">Inicio</a> <i class="fa-solid fa-chevron-right"></i> <span>Tienda</span></div>
     </div>
   </section>
@@ -95,7 +95,7 @@
         <div>
           <p class="eyebrow"><span class="line"></span>Tienda en línea</p>
           <h2>Explora nuestro catálogo</h2>
-          <p class="section-lead">Selecciona tus productos y agrégalos al carrito. Puedes comprar por menudeo o mayoreo. <strong>Los precios se confirman al finalizar tu pedido.</strong></p>
+          <p class="section-lead">16,265 productos del catálogo con precios publicados en MXN. <strong>Agrega al carrito y el total se calcula automáticamente.</strong></p>
         </div>
       </div>
 
@@ -111,6 +111,8 @@
             <option value="featured">Destacados</option>
             <option value="az">A - Z</option>
             <option value="za">Z - A</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
           </select>
           <div class="results-count" id="resultsCount"></div>
         </div>
@@ -123,7 +125,11 @@
             <button class="link-btn" id="clearFilters">Limpiar</button>
           </div>
           <div class="filter-block">
-            <h4>Categoría</h4>
+            <h4>Laboratorio</h4>
+            <div class="filter-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="labFilterInput" placeholder="Buscar laboratorio..." autocomplete="off" />
+            </div>
             <div class="filter-list" id="categoryFilters">
               <!-- injected -->
             </div>
@@ -186,11 +192,11 @@
       <div class="footer-col">
         <h4>Categorías</h4>
         <ul>
-          <li><a href="tienda.html?cat=Insumos%20M%C3%A9dicos" data-filter-cat="Insumos Médicos">Insumos Médicos</a></li>
-          <li><a href="tienda.html?cat=Equipo%20de%20Protecci%C3%B3n%20Personal" data-filter-cat="Equipo de Protección Personal">Protección Personal</a></li>
-          <li><a href="tienda.html?cat=Insumos%20Industriales" data-filter-cat="Insumos Industriales">Insumos Industriales</a></li>
-          <li><a href="tienda.html?cat=Soluciones%20de%20Limpieza" data-filter-cat="Soluciones de Limpieza">Limpieza</a></li>
-          <li><a href="tienda.html?cat=Utility%20Technology" data-filter-cat="Utility Technology">Utility Technology</a></li>
+          <li><a href="tienda.html?cat=PGAMBL%20INC" data-filter-cat="PGAMBL INC">PGAMBL INC</a></li>
+          <li><a href="tienda.html?cat=PISA" data-filter-cat="PISA">PISA</a></li>
+          <li><a href="tienda.html?cat=BDF%20MEXICO" data-filter-cat="BDF MEXICO">BDF MEXICO</a></li>
+          <li><a href="tienda.html?cat=SANFER" data-filter-cat="SANFER">SANFER</a></li>
+          <li><a href="tienda.html?cat=UNILEVER" data-filter-cat="UNILEVER">UNILEVER</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -230,9 +236,9 @@
       </div>
       <div class="cart-summary-row">
         <span>Total estimado</span>
-        <strong id="cartTotal">A cotizar</strong>
+        <strong id="cartTotal">$0.00</strong>
       </div>
-      <p class="cart-note"><i class="fa-solid fa-circle-info"></i> Los precios se confirman según volumen (menudeo/mayoreo) y disponibilidad. Un asesor te contactará para confirmar tu pedido.</p>
+      <p class="cart-note"><i class="fa-solid fa-circle-info"></i> Precios en MXN tomados del Excel. El total se calcula automáticamente; existencias y entrega se confirman antes del cobro.</p>
       <button class="btn btn-primary btn-block" id="checkoutBtn">Proceder al pago <i class="fa-solid fa-lock"></i></button>
       <button class="btn btn-ghost btn-block" id="continueShopping">Seguir comprando</button>
     </div>
@@ -335,12 +341,12 @@
               <h3>Resumen del pedido</h3>
               <div id="checkoutSummaryItems" class="order-summary-items"></div>
               <div class="order-summary-divider"></div>
-              <div class="order-summary-row"><span>Subtotal</span><span id="checkoutSubtotal">A cotizar</span></div>
+              <div class="order-summary-row"><span>Subtotal</span><span id="checkoutSubtotal">$0.00</span></div>
               <div class="order-summary-row"><span>Envío</span><span class="muted">A calcular</span></div>
-              <div class="order-summary-row total"><span>Total</span><span id="checkoutTotal">A cotizar</span></div>
+              <div class="order-summary-row total"><span>Total</span><span id="checkoutTotal">$0.00</span></div>
               <div class="order-summary-note">
                 <i class="fa-solid fa-circle-info"></i>
-                <p>Los precios se confirman por un asesor según cantidad (menudeo/mayoreo) y disponibilidad. Te enviaremos el total final antes de procesar el cobro.</p>
+                <p>Precios publicados en MXN. El total de tu pedido ya está calculado; un asesor confirmará existencias y entrega antes del cobro.</p>
               </div>
             </div>
           </div>
