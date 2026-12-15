@@ -651,7 +651,7 @@
 
     // Prepare WhatsApp link
     const waMsg = encodeURIComponent(orderText);
-    const waLink = `https://wa.me/528124747547?text=${waMsg}`;
+    const waLink = `https://wa.me/528115879131?text=${waMsg}`;
     $('successWhatsapp').href = waLink;
 
     // Also trigger mailto as backup (opens email client)
@@ -918,7 +918,7 @@ ${message}`
           </div>
           <div class="modal-actions">
             <button class="btn btn-primary" id="detailAddToCart"><i class="fa-solid fa-cart-plus"></i> Agregar al carrito</button>
-            <a class="btn btn-outline" id="detailWhatsApp" target="_blank" rel="noopener noreferrer" href="https://wa.me/528124747547?text=${encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Código ${p.code}, ${formatMoney(p.price)} MXN)`)}"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
+            <a class="btn btn-outline" id="detailWhatsApp" target="_blank" rel="noopener noreferrer" href="https://wa.me/528115879131?text=${encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Código ${p.code}, ${formatMoney(p.price)} MXN)`)}"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
           </div>
           <p class="modal-note"><i class="fa-solid fa-circle-info"></i> Precios publicados en MXN. Los precios y existencias pueden cambiar sin previo aviso; el total se confirma antes del cobro.</p>
         </div>
@@ -943,7 +943,7 @@ ${message}`
     });
     function updateWa(){
       const wa = $('detailWhatsApp');
-      if (wa) wa.href = 'https://wa.me/528124747547?text=' + encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Cantidad: ${qty}, ${ptype})`);
+      if (wa) wa.href = 'https://wa.me/528115879131?text=' + encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Cantidad: ${qty}, ${ptype})`);
     }
     on($('detailQtyDec'), 'click', () => { qty = Math.max(1, qty-1); qtyInput.value = qty; updateWa(); });
     on($('detailQtyInc'), 'click', () => { qty = Math.min(9999, qty+1); qtyInput.value = qty; updateWa(); });
