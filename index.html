@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Utility Factors - Insumos médicos, industriales y soluciones integrales. Compra por menudeo y mayoreo con envío a todo México." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' mailto: https://wa.me; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; script-src 'self'; connect-src 'self' https:; frame-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Utility Factors | Tienda en Línea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <span><i class="fa-regular fa-clock"></i> Lun-Sáb: 8:00 am - 6:00 pm</span>
+        <span class="hide-sm"><i class="fa-solid fa-location-dot"></i> San Pedro Garza García, NL</span>
+      </div>
+      <div class="topbar-right">
+        <a href="tel:+528124747547"><i class="fa-solid fa-phone"></i> +52 81 2474 7547</a>
+        <div class="topbar-socials">
+          <a href="https://www.facebook.com/UtilityFactorsSAdeCV" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/_utilityfactors/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://mx.linkedin.com/company/utility-factors-consulting" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Inicio">
+        <img src="https://utilityfactors.com/wp-content/uploads/2021/02/Logo-Horizontal-500-Blanco.png" alt="Utility Factors" class="brand-logo" />
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="index.html" class="nav-link active">Inicio</a>
+        <a href="tienda.html" class="nav-link">Tienda</a>
+        <a href="index.html#categorias" class="nav-link">Categorías</a>
+        <a href="index.html#nosotros" class="nav-link">Nosotros</a>
+        <a href="index.html#contacto" class="nav-link">Contacto</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn hide-mobile-search" id="openSearchBtn" aria-label="Buscar">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <button class="icon-btn cart-trigger" id="cartTrigger" aria-label="Abrir carrito">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="tienda.html">Comprar ahora</a>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menú">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+    <!-- mobile nav -->
+    <div class="mobile-nav" id="mobileNav">
+      <a href="index.html" class="mobile-nav-link">Inicio</a>
+      <a href="tienda.html" class="mobile-nav-link">Tienda</a>
+      <a href="index.html#categorias" class="mobile-nav-link">Categorías</a>
+      <a href="index.html#nosotros" class="mobile-nav-link">Nosotros</a>
+      <a href="index.html#contacto" class="mobile-nav-link">Contacto</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg">
+      <div class="hero-slide active" style="background-image:url('https://utilityfactors.com/wp-content/uploads/2021/11/Utility-Factors-Inicio-1-1.jpg')"></div>
+      <div class="hero-slide" style="background-image:url('https://utilityfactors.com/wp-content/uploads/2022/01/Utility-Factors-Inicio-7.jpg')"></div>
+      <div class="hero-slide" style="background-image:url('https://utilityfactors.com/wp-content/uploads/2021/11/Utility-Factors-Inicio-4-1.jpg')"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-mesh" aria-hidden="true"></div>
+      <div class="hero-shapes" aria-hidden="true">
+        <span class="hshape hshape-1"></span>
+        <span class="hshape hshape-2"></span>
+        <span class="hshape hshape-3"></span>
+        <span class="hshape hshape-ring"></span>
+      </div>
+    </div>
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge reveal"><span class="hero-badge-dot"></span>Tu proveedor de confianza en México</div>
+        <p class="eyebrow hero-eyebrow reveal"><span class="line"></span>Soluciones integrales para tu negocio</p>
+        <h1 class="reveal">Insumos que impulsan <span class="accent text-glow">tu operación</span></h1>
+        <p class="hero-lead reveal">Distribución confiable de insumos médicos, industriales y tecnológicos. Compra por <strong>menudeo o mayoreo</strong> con atención personalizada y envío a todo México.</p>
+        <div class="hero-actions reveal">
+          <a href="tienda.html" class="btn btn-primary btn-glow"><i class="fa-solid fa-bag-shopping"></i> Explorar tienda</a>
+          <a href="index.html#contacto" class="btn btn-outline-light btn-glass"><i class="fa-solid fa-headset"></i> Hablar con ventas</a>
+        </div>
+        <div class="hero-stats reveal">
+          <div class="stat">
+            <span class="stat-num" data-count="9" data-suffix="+">0</span>
+            <span class="stat-label">Categorías</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-count="500" data-suffix="+">0</span>
+            <span class="stat-label">Productos</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" data-count="100" data-suffix="%">0</span>
+            <span class="stat-label">Atención personalizada</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-panel reveal">
+        <div class="hero-panel-glass">
+          <div class="hero-panel-top">
+            <span class="panel-kicker">Plataforma de compra</span>
+            <span class="panel-status"><span class="status-dot"></span>Stock disponible</span>
+          </div>
+          <h3>Compra fácil para tu empresa</h3>
+          <p class="hero-panel-lead">Arma tu pedido en minutos y recibe atención personalizada.</p>
+          <div class="hero-panel-list">
+            <div class="panel-feature">
+              <div class="panel-feature-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+              <div><strong>Menudeo y mayoreo</strong><span>Precios por volumen según tu necesidad</span></div>
+            </div>
+            <div class="panel-feature">
+              <div class="panel-feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+              <div><strong>Pago seguro</strong><span>Tarjeta, transferencia o Mercado Pago</span></div>
+            </div>
+            <div class="panel-feature">
+              <div class="panel-feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+              <div><strong>Entrega confiable</strong><span>Envíos a todo México</span></div>
+            </div>
+          </div>
+          <a href="tienda.html" class="btn btn-primary btn-block hero-panel-cta">Ver catálogo <i class="fa-solid fa-arrow-right"></i></a>
+          <div class="hero-panel-foot">
+            <div class="panel-avatars">
+              <span class="pav" style="background-image:url('https://utilityfactors.com/wp-content/uploads/2021/11/Slider-01.jpg')"></span>
+              <span class="pav" style="background-image:url('https://utilityfactors.com/wp-content/uploads/2021/11/Slider-03.jpg')"></span>
+              <span class="pav" style="background-image:url('https://utilityfactors.com/wp-content/uploads/2021/11/Slider-05.jpg')"></span>
+            </div>
+            <span>Atención directa para empresas y particulares</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="hero-scroll" href="#confianza" aria-label="Bajar">
+      <span class="hero-scroll-mouse"><span class="hero-scroll-wheel"></span></span>
+      <span>Desliza</span>
+    </a>
+    <div class="hero-slider-dots" id="heroDots">
+      <button class="dot active" data-slide="0" aria-label="Slide 1"></button>
+      <button class="dot" data-slide="1" aria-label="Slide 2"></button>
+      <button class="dot" data-slide="2" aria-label="Slide 3"></button>
+    </div>
+  </section>
+
+
+  <!-- Trust marquee / credibility -->
+  <section class="cred-strip" id="confianza">
+    <div class="container cred-strip-inner reveal">
+      <span class="cred-label">Confianza y respaldo</span>
+      <div class="cred-marquee">
+        <div class="cred-track">
+          <span class="cred-pill"><i class="fa-solid fa-shield-check"></i> Marcas reconocidas</span>
+          <span class="cred-pill"><i class="fa-solid fa-certificate"></i> Productos acreditados FDA / CE / Cofepris</span>
+          <span class="cred-pill"><i class="fa-solid fa-building"></i> Atención a empresas y particulares</span>
+          <span class="cred-pill"><i class="fa-solid fa-truck-fast"></i> Entregas en todo México</span>
+          <span class="cred-pill"><i class="fa-solid fa-handshake"></i> Asesoría personalizada</span>
+          <span class="cred-pill"><i class="fa-solid fa-boxes-stacked"></i> Mayoreo y menudeo</span>
+          <span class="cred-pill"><i class="fa-solid fa-shield-check"></i> Marcas reconocidas</span>
+          <span class="cred-pill"><i class="fa-solid fa-certificate"></i> Productos acreditados FDA / CE / Cofepris</span>
+          <span class="cred-pill"><i class="fa-solid fa-building"></i> Atención a empresas y particulares</span>
+          <span class="cred-pill"><i class="fa-solid fa-truck-fast"></i> Entregas en todo México</span>
+          <span class="cred-pill"><i class="fa-solid fa-handshake"></i> Asesoría personalizada</span>
+          <span class="cred-pill"><i class="fa-solid fa-boxes-stacked"></i> Mayoreo y menudeo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Trust bar -->
+  <div class="trust-bar">
+    <div class="container trust-bar-inner">
+      <div class="trust-item reveal"><div class="trust-icon"><i class="fa-solid fa-truck-fast"></i></div><span>Envío a todo México</span></div>
+      <div class="trust-item reveal"><div class="trust-icon"><i class="fa-solid fa-boxes-stacked"></i></div><span>Menudeo y mayoreo</span></div>
+      <div class="trust-item reveal"><div class="trust-icon"><i class="fa-solid fa-shield-halved"></i></div><span>Pago seguro en línea</span></div>
+      <div class="trust-item reveal"><div class="trust-icon"><i class="fa-solid fa-comments"></i></div><span>Asesoría personalizada</span></div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <section class="section section-alt" id="categorias">
+    <div class="container">
+      <div class="section-head section-head-row reveal">
+        <div>
+          <p class="eyebrow"><span class="line"></span>Nuestras soluciones</p>
+          <h2>Categorías de productos</h2>
+          <p class="section-lead">Encuentra todo lo que tu empresa necesita en un solo lugar. Calidad, disponibilidad y el mejor servicio.</p>
+        </div>
+      </div>
+      <div class="categories-grid" id="categoriesGrid">
+        <!-- injected by JS -->
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Featured products -->
+  <section class="section" id="destacados">
+    <div class="container">
+      <div class="section-head section-head-row reveal">
+        <div>
+          <p class="eyebrow"><span class="line"></span>Selección destacada</p>
+          <h2>Productos listos para tu operación</h2>
+          <p class="section-lead">Una muestra de nuestro catálogo. Explora la tienda para ver todas las opciones disponibles por menudeo y mayoreo.</p>
+        </div>
+        <div>
+          <a href="tienda.html" class="btn btn-outline">Ver todo el catálogo <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="products-grid home-products" id="featuredProducts">
+        <!-- injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- How to buy -->
+  <section class="section section-alt" id="como-comprar">
+    <div class="container">
+      <div class="section-head reveal" style="max-width:680px;margin:0 auto 44px;text-align:center;">
+        <p class="eyebrow" style="justify-content:center;"><span class="line"></span>Proceso simple</p>
+        <h2>Comprar es fácil y seguro</h2>
+        <p class="section-lead" style="margin-left:auto;margin-right:auto;">Diseñamos una experiencia rápida para empresas y particulares, con acompañamiento real en cada pedido.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <div class="step-num">01</div>
+          <div class="step-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <h3>Explora y elige</h3>
+          <p>Busca en el catálogo por categoría o nombre y encuentra justo lo que necesitas.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">02</div>
+          <div class="step-icon"><i class="fa-solid fa-cart-plus"></i></div>
+          <h3>Arma tu carrito</h3>
+          <p>Selecciona menudeo o mayoreo, define cantidades y agrega todo en un solo pedido.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">03</div>
+          <div class="step-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>Confirma y paga seguro</h3>
+          <p>Confirmamos disponibilidad y total. El pago se realiza por link oficial seguro o transferencia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sectors / industries -->
+  <section class="section" id="sectores">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow"><span class="line"></span>Soluciones por sector</p>
+        <h2>Atendemos las necesidades de tu industria</h2>
+        <p class="section-lead">Surtimos a negocios, clínicas, industrias y proyectos con un catálogo amplio y atención personalizada.</p>
+      </div>
+      <div class="sectors-grid">
+        <div class="sector-card reveal" style="background-image:url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=70')">
+          <div class="sector-overlay"></div>
+          <div class="sector-content"><span class="sector-tag">Sector</span><h3>Salud y laboratorios</h3><p>Insumos médicos, diagnóstico y protección clínica.</p></div>
+        </div>
+        <div class="sector-card reveal" style="background-image:url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=70')">
+          <div class="sector-overlay"></div>
+          <div class="sector-content"><span class="sector-tag">Sector</span><h3>Industria y operación</h3><p>EPP, insumos industriales y soluciones para planta.</p></div>
+        </div>
+        <div class="sector-card reveal" style="background-image:url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=70')">
+          <div class="sector-overlay"></div>
+          <div class="sector-content"><span class="sector-tag">Sector</span><h3>Empaque y logística</h3><p>Soluciones de empaque y embalaje a la medida.</p></div>
+        </div>
+        <div class="sector-card reveal" style="background-image:url('https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1200&q=70')">
+          <div class="sector-overlay"></div>
+          <div class="sector-content"><span class="sector-tag">Sector</span><h3>Seguridad y tecnología</h3><p>Videovigilancia, redes y soluciones tecnológicas.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Wholesale / retail banner -->
+  <section class="promo-band">
+    <div class="container promo-band-inner">
+      <div class="promo-band-copy reveal">
+        <p class="eyebrow eyebrow-light"><span class="line"></span>Para empresas y particulares</p>
+        <h2>Menudeo y mayoreo, <span class="accent">al mismo nivel de servicio</span></h2>
+        <p>Ya sea que necesites una pieza o un volumen grande para tu operación, te atendemos con precios competitivos, disponibilidad y seguimiento personalizado.</p>
+        <ul class="check-list">
+          <li><i class="fa-solid fa-circle-check"></i> Precios competitivos por volumen</li>
+          <li><i class="fa-solid fa-circle-check"></i> Atención directa con un asesor</li>
+          <li><i class="fa-solid fa-circle-check"></i> Entrega inmediata en productos en stock</li>
+        </ul>
+        <a href="index.html#contacto" class="btn btn-primary">Solicitar cotización</a>
+      </div>
+      <div class="promo-band-visual reveal">
+        <div class="promo-glow"></div>
+        <img src="https://utilityfactors.com/wp-content/uploads/2021/11/Nosotros.jpg" alt="Equipo Utility Factors" />
+        <div class="promo-float-card">
+          <i class="fa-solid fa-headset"></i>
+          <div>
+            <strong>Atención directa</strong>
+            <span>Lun-Sáb 8:00 am - 6:00 pm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section section-alt" id="nosotros">
+    <div class="container about-grid">
+      <div class="about-media reveal">
+        <div class="about-media-main">
+          <img src="https://utilityfactors.com/wp-content/uploads/2021/11/Nosotros.jpg" alt="Nosotros - Utility Factors" />
+        </div>
+        <div class="about-media-badge">
+          <span class="badge-big">UF</span>
+          <span class="badge-text">Creciendo juntos</span>
+        </div>
+      </div>
+      <div class="about-copy reveal">
+        <p class="eyebrow"><span class="line"></span>Nosotros</p>
+        <h2>Utility Factors S.A. de C.V.</h2>
+        <p class="lead">Somos un grupo de expertos enfocados en desarrollar factores que generen utilidad, en soluciones de compra, abastecimiento y distribución.</p>
+        <p>Generamos sinergia con nuestros clientes, proporcionándoles alternativas de clase mundial a un costo óptimo. Trabajamos con marcas reconocidas y productos acreditados para garantizar la seguridad y continuidad de tu operación.</p>
+        <div class="about-points">
+          <div class="about-point">
+            <div class="about-point-icon"><i class="fa-solid fa-handshake"></i></div>
+            <div>
+              <h4>Alianzas confiables</h4>
+              <p>Trabajamos con distribuidores autorizados y marcas líderes.</p>
+            </div>
+          </div>
+          <div class="about-point">
+            <div class="about-point-icon"><i class="fa-solid fa-bullseye"></i></div>
+            <div>
+              <h4>Soluciones a la medida</h4>
+              <p>Nos adaptamos a las necesidades de cada cliente y proyecto.</p>
+            </div>
+          </div>
+          <div class="about-point">
+            <div class="about-point-icon"><i class="fa-solid fa-truck"></i></div>
+            <div>
+              <h4>Entrega confiable</h4>
+              <p>Stock disponible y entregas inmediatas en productos seleccionados.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container faq-layout">
+      <div class="faq-copy reveal">
+        <p class="eyebrow"><span class="line"></span>Preguntas frecuentes</p>
+        <h2>Resolvemos tus dudas</h2>
+        <p class="section-lead">Lo esencial para comprar con confianza. Si necesitas algo más, nuestro equipo te atiende de inmediato.</p>
+        <a class="btn btn-outline" href="https://wa.me/528124747547?text=Hola%2C%20tengo%20una%20pregunta%20sobre%20sus%20productos." target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Hablar con un asesor</a>
+      </div>
+      <div class="faq-list reveal">
+        <details class="faq-item">
+          <summary>¿Venden por menudeo y por mayoreo?</summary>
+          <div class="faq-answer"><p>Sí. Todos nuestros productos están disponibles para menudeo y mayoreo. El precio se confirma según el volumen y la disponibilidad al momento de tu pedido.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo puedo pagar?</summary>
+          <div class="faq-answer"><p>Por tu seguridad, el pago se realiza mediante <strong>link de pago seguro</strong> (Stripe/Mercado Pago) o transferencia/SPEI. Nunca solicitamos datos de tarjeta por chat o correo.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Hacen envíos?</summary>
+          <div class="faq-answer"><p>Sí, realizamos envíos a todo México. El costo y tiempo de entrega se confirman según tu ubicación y el volumen del pedido.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo recibo mi cotización o confirmación?</summary>
+          <div class="faq-answer"><p>Al confirmar tu pedido, nuestro equipo te contacta por WhatsApp o correo para validar disponibilidad, precio final y la forma de pago segura.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Los productos tienen certificaciones?</summary>
+          <div class="faq-answer"><p>Trabajamos con marcas reconocidas y productos que cuentan con acreditaciones como FDA, CE y Cofepris según corresponda a cada línea.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+  <!-- Contact -->
+  <section class="section" id="contacto">
+    <div class="container contact-grid">
+      <div class="contact-copy reveal">
+        <p class="eyebrow"><span class="line"></span>Contacto</p>
+        <h2>Estamos listos para atenderte</h2>
+        <p class="section-lead">Cuéntanos qué necesitas. Te ayudamos a armar tu pedido por menudeo o mayoreo y te damos seguimiento personalizado.</p>
+
+        <div class="contact-cards">
+          <a class="contact-card" href="tel:+528124747547">
+            <div class="contact-card-icon"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <span class="contact-card-label">Teléfono</span>
+              <strong>+52 81 2474 7547</strong>
+            </div>
+          </a>
+          <a class="contact-card" href="mailto:ventas@utilityfactors.com">
+            <div class="contact-card-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <span class="contact-card-label">Correo</span>
+              <strong>ventas@utilityfactors.com</strong>
+            </div>
+          </a>
+          <div class="contact-card">
+            <div class="contact-card-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div>
+              <span class="contact-card-label">Ubicación</span>
+              <strong>San Pedro Garza García, NL</strong>
+            </div>
+          </div>
+          <div class="contact-card">
+            <div class="contact-card-icon"><i class="fa-regular fa-clock"></i></div>
+            <div>
+              <span class="contact-card-label">Horario</span>
+              <strong>Lun-Sáb: 8:00 am - 6:00 pm</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-whatsapp">
+          <a class="btn btn-whatsapp" href="https://wa.me/528124747547?text=Hola%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20sobre%20sus%20productos." target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp"></i> Escríbenos por WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap reveal">
+        <form class="contact-form" id="contactForm">
+          <h3>Envíanos un mensaje</h3>
+          <div class="form-row">
+            <label class="field">
+              <span>Nombre</span>
+              <input type="text" name="name" required placeholder="Tu nombre" />
+            </label>
+            <label class="field">
+              <span>Empresa (opcional)</span>
+              <input type="text" name="company" placeholder="Nombre de tu empresa" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Correo</span>
+              <input type="email" name="email" required placeholder="tu@correo.com" />
+            </label>
+            <label class="field">
+              <span>Teléfono</span>
+              <input type="tel" name="phone" placeholder="+52 ..." />
+            </label>
+          </div>
+          <label class="field">
+            <span>Tipo de compra</span>
+            <select name="type">
+              <option value="Menudeo">Menudeo</option>
+              <option value="Mayoreo">Mayoreo</option>
+              <option value="Ambos">Ambos / No estoy seguro</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Mensaje</span>
+            <textarea name="message" rows="4" required placeholder="Cuéntanos qué productos necesitas..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">Enviar mensaje <i class="fa-solid fa-paper-plane"></i></button>
+          <p class="form-note">Al enviar, se abrirá tu correo con el mensaje listo para mandarnos.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="https://utilityfactors.com/wp-content/uploads/2021/02/Logo-Horizontal-500-Blanco.png" alt="Utility Factors" class="footer-logo" />
+        <p>Creciendo juntos haciendo lo que nos energiza, apasiona e inspira.</p>
+        <div class="footer-socials">
+          <a href="https://www.facebook.com/UtilityFactorsSAdeCV" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/_utilityfactors/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://mx.linkedin.com/company/utility-factors-consulting" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="tienda.html">Tienda</a></li>
+          <li><a href="index.html#categorias">Categorías</a></li>
+          <li><a href="index.html#nosotros">Nosotros</a></li>
+          <li><a href="index.html#contacto">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Categorías</h4>
+        <ul>
+          <li><a href="tienda.html?cat=Insumos%20M%C3%A9dicos" data-filter-cat="Insumos Médicos">Insumos Médicos</a></li>
+          <li><a href="tienda.html?cat=Equipo%20de%20Protecci%C3%B3n%20Personal" data-filter-cat="Equipo de Protección Personal">Protección Personal</a></li>
+          <li><a href="tienda.html?cat=Insumos%20Industriales" data-filter-cat="Insumos Industriales">Insumos Industriales</a></li>
+          <li><a href="tienda.html?cat=Soluciones%20de%20Limpieza" data-filter-cat="Soluciones de Limpieza">Limpieza</a></li>
+          <li><a href="tienda.html?cat=Utility%20Technology" data-filter-cat="Utility Technology">Utility Technology</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <ul class="footer-contact">
+          <li><i class="fa-solid fa-phone"></i> <a href="tel:+528124747547">+52 81 2474 7547</a></li>
+          <li><i class="fa-solid fa-envelope"></i> <a href="mailto:ventas@utilityfactors.com">ventas@utilityfactors.com</a></li>
+          <li><i class="fa-solid fa-location-dot"></i> San Pedro Garza García, NL</li>
+          <li><i class="fa-regular fa-clock"></i> Lun-Sáb: 8:00 am - 6:00 pm</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>Copyright © 2026 Utility Factors S.A. de C.V. Todos los derechos reservados.</p>
+      <p class="footer-note">Tienda en línea con pago seguro. Precios sujetos a confirmación.</p>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h3><i class="fa-solid fa-cart-shopping"></i> Tu carrito</h3>
+      <button class="icon-btn" id="closeCart" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cart-drawer-body" id="cartItems">
+      <!-- items -->
+    </div>
+    <div class="cart-drawer-footer">
+      <div class="cart-summary-row">
+        <span>Productos</span>
+        <strong id="cartItemsCount">0</strong>
+      </div>
+      <div class="cart-summary-row">
+        <span>Total estimado</span>
+        <strong id="cartTotal">A cotizar</strong>
+      </div>
+      <p class="cart-note"><i class="fa-solid fa-circle-info"></i> Los precios se confirman según volumen (menudeo/mayoreo) y disponibilidad. Un asesor te contactará para confirmar tu pedido.</p>
+      <button class="btn btn-primary btn-block" id="checkoutBtn">Proceder al pago <i class="fa-solid fa-lock"></i></button>
+      <button class="btn btn-ghost btn-block" id="continueShopping">Seguir comprando</button>
+    </div>
+  </aside>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal">
+      <button class="icon-btn modal-close" id="closeProductModal" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-body modal-product" id="productModalBody">
+        <!-- injected -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal modal-lg">
+      <button class="icon-btn modal-close" id="closeCheckoutModal" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-body">
+        <div class="checkout-layout">
+          <div class="checkout-main">
+            <p class="eyebrow"><span class="line"></span>Finalizar pedido</p>
+            <h2>Datos de contacto y entrega</h2>
+            <p class="muted">Completa tus datos para procesar tu pedido. El pago se realiza de forma segura.</p>
+            <form id="checkoutForm" class="checkout-form">
+              <div class="form-row">
+                <label class="field"><span>Nombre completo *</span><input type="text" name="name" required placeholder="Tu nombre" /></label>
+                <label class="field"><span>Empresa</span><input type="text" name="company" placeholder="Empresa (opcional)" /></label>
+              </div>
+              <div class="form-row">
+                <label class="field"><span>Correo electrónico *</span><input type="email" name="email" required placeholder="tu@correo.com" /></label>
+                <label class="field"><span>Teléfono *</span><input type="tel" name="phone" required placeholder="+52 ..." /></label>
+              </div>
+              <label class="field"><span>Dirección de entrega *</span><input type="text" name="address" required placeholder="Calle, número, colonia, ciudad, CP" /></label>
+              <div class="form-row">
+                <label class="field">
+                  <span>Tipo de compra *</span>
+                  <select name="purchaseType" required>
+                    <option value="Menudeo">Menudeo</option>
+                    <option value="Mayoreo">Mayoreo</option>
+                    <option value="Mixto">Mixto</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Método de pago *</span>
+                  <select name="paymentMethod" id="paymentMethod" required>
+                    <option value="Tarjeta">Tarjeta de crédito / débito</option>
+                    <option value="Transferencia">Transferencia / SPEI</option>
+                    <option value="MercadoPago">Mercado Pago</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="payment-box" id="paymentBox">
+                <div class="payment-box-head">
+                  <span><i class="fa-solid fa-lock"></i> Pago seguro</span>
+                  <div class="payment-icons">
+                    <i class="fa-brands fa-cc-visa"></i>
+                    <i class="fa-brands fa-cc-mastercard"></i>
+                    <i class="fa-brands fa-cc-amex"></i>
+                  </div>
+                </div>
+                <div class="payment-card-fields" id="cardFields">
+                  <div class="secure-pay-notice">
+                    <div class="secure-pay-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div>
+                      <strong>Pago procesado por pasarela segura</strong>
+                      <p>Por tu seguridad, <b>no capturamos datos de tarjeta en esta página</b>. Al confirmar, un asesor te enviará un <b>link de pago seguro</b> (Stripe/Mercado Pago) con el total confirmado, o podrás pagar por transferencia.</p>
+                    </div>
+                  </div>
+                  <ul class="secure-points">
+                    <li><i class="fa-solid fa-lock"></i> Conexión cifrada HTTPS</li>
+                    <li><i class="fa-solid fa-user-shield"></i> Sin almacenar datos sensibles</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Confirmación de total antes del cobro</li>
+                  </ul>
+                </div>
+                <div class="payment-alt" id="paymentAlt" style="display:none;">
+                  <p><i class="fa-solid fa-circle-info"></i> Al confirmar, recibirás las instrucciones de pago y la confirmación de tu pedido por correo/WhatsApp.</p>
+                </div>
+              </div>
+
+              <label class="field"><span>Notas del pedido</span><textarea name="notes" rows="3" placeholder="Indicaciones especiales, horario de entrega, etc."></textarea></label>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="placeOrderBtn">
+                <i class="fa-solid fa-lock"></i> Confirmar y pagar
+              </button>
+              <p class="form-note center">Al confirmar aceptas ser contactado para validar disponibilidad y precios según volumen.</p>
+            </form>
+          </div>
+          <div class="checkout-side">
+            <div class="order-summary">
+              <h3>Resumen del pedido</h3>
+              <div id="checkoutSummaryItems" class="order-summary-items"></div>
+              <div class="order-summary-divider"></div>
+              <div class="order-summary-row"><span>Subtotal</span><span id="checkoutSubtotal">A cotizar</span></div>
+              <div class="order-summary-row"><span>Envío</span><span class="muted">A calcular</span></div>
+              <div class="order-summary-row total"><span>Total</span><span id="checkoutTotal">A cotizar</span></div>
+              <div class="order-summary-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>Los precios se confirman por un asesor según cantidad (menudeo/mayoreo) y disponibilidad. Te enviaremos el total final antes de procesar el cobro.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal modal-sm">
+      <div class="modal-body success-body">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h2>¡Pedido recibido!</h2>
+        <p id="successMessage">Gracias por tu compra. Hemos recibido tu pedido y un asesor se pondrá en contacto contigo para confirmar precios, disponibilidad y coordinar el pago/envío.</p>
+        <p class="success-safe"><i class="fa-solid fa-shield-halved"></i> Por seguridad, nunca solicitamos datos de tarjeta por chat o correo. El pago se realiza solo mediante link oficial seguro.</p>
+        <div class="success-actions">
+          <a id="successWhatsapp" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Enviar pedido por WhatsApp</a>
+          <a id="successMail" class="btn btn-outline" href="#"><i class="fa-solid fa-envelope"></i> Enviar por correo</a>
+          <button class="btn btn-primary" id="successClose">Seguir comprando</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Floating WhatsApp -->
+  <a class="wa-float" href="https://wa.me/528124747547?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20productos." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <!-- Back to top -->
+  <button class="back-to-top" id="backToTop" aria-label="Volver arriba"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
