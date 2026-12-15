@@ -596,12 +596,16 @@
     const orderId = 'UF-' + Date.now().toString().slice(-8);
     const orderText = getOrderText(orderId, data);
 
-    // Save order locally (demo / record)
-    const orderRecord = { id: orderId, date: new Date().toISOString(), customer: data, items: state.cart.slice(), total: formatMoney(getCartSubtotal()) };
+    // Save a minimal local order record (no sensitive customer data)
+    const orderRecord = {
+      id: orderId,
+      date: new Date().toISOString(),
+      total: formatMoney(getCartSubtotal()),
+      itemCount: getCartCount(),
+      paymentMethod: data.paymentMethod
+    };
     try {
-      const orders = JSON.parse(localStorage.getItem('uf_orders') || '[]');
-      orders.unshift(orderRecord);
-      localStorage.setItem('uf_orders', JSON.stringify(orders.slice(0, 20)));
+      localStorage.setItem('uf_last_order', JSON.stringify(orderRecord));
     } catch(err) {}
 
     // Prepare WhatsApp link

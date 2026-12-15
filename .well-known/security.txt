@@ -1,0 +1,4 @@
+Contact: mailto:ventas@utilityfactors.com
+Preferred-Languages: es, en
+Canonical: https://zluxielemonade-svg.github.io/Utility/.well-known/security.txt
+Policy: https://zluxielemonade-svg.github.io/Utility/privacidad.html
