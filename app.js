@@ -33,26 +33,18 @@
 
   const productMap = new Map(allProducts.map(p => [p.id, p]));
 
-  const LAB_COUNTS = allProducts.reduce((acc, p) => {
-    acc[p.category] = (acc[p.category] || 0) + 1;
-    return acc;
-  }, {});
-
-  // Categories are generated only from labs present in the uploaded Excel.
-  const CATEGORIES = Object.keys(LAB_COUNTS)
-    .sort((a, b) => LAB_COUNTS[b] - LAB_COUNTS[a] || a.localeCompare(b, 'es'))
-    .map(name => ({
-      name,
-      slug: slugify(name),
-      icon: 'fa-pills',
-      desc: `Productos de ${name}. Precios en MXN y disponibilidad actualizada.`
-    }));
-  const CATEGORY_NAMES = new Set(CATEGORIES.map(c => c.name));
+  // Simple shortcuts used on the home page. No technical lab lists.
+  const QUICK_LINKS = [
+    { name: 'Ver todo el catálogo', icon: 'fa-grid-2', desc: 'Todos los productos con su precio visible.', href: 'tienda.html', link: 'Ver productos' },
+    { name: 'Solo disponibles', icon: 'fa-circle-check', desc: 'Muestra únicamente lo que hay en existencia.', href: 'tienda.html?stock=1', link: 'Ver disponibles' },
+    { name: 'Más baratos', icon: 'fa-tag', desc: 'Ordena el catálogo de menor a mayor precio.', href: 'tienda.html?sort=price-asc', link: 'Ver precios bajos' },
+    { name: 'Buscar por código', icon: 'fa-barcode', desc: 'Encuentra un producto con su código o SKU.', href: 'tienda.html?focus=search', link: 'Buscar ahora' }
+  ];
 
   // ---------- STATE ----------
   const state = {
     search: '',
-    category: 'all',
+    onlyAvailable: false,
     sort: 'featured',
     page: 1,
     perPage: 24,
@@ -70,6 +62,7 @@
     return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
   }
   function slugify(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-'); }
+  function normalizeText(value){ return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
   function formatMoney(n){
     return '$' + Number(n).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
   }
@@ -177,7 +170,7 @@
         <img class="cart-item-img" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}">
         <div class="cart-item-info">
           <div class="cart-item-name">${escapeHtml(item.name)}</div>
-          <div class="cart-item-cat">${escapeHtml(item.category)} · ${escapeHtml(item.purchaseType)}</div>
+          <div class="cart-item-cat">${escapeHtml(item.purchaseType)}</div>
           <div class="cart-item-controls">
             <div class="qty-mini">
               <button type="button" aria-label="Menos" data-cart-dec="${item.id}" data-ptype="${escapeHtml(item.purchaseType)}">−</button>
@@ -227,23 +220,19 @@
     setTimeout(() => { t.remove(); }, 2800);
   }
 
-  // ---------- CATEGORIES RENDER ----------
+  // ---------- QUICK LINKS RENDER ----------
   function renderCategories() {
     const grid = $('categoriesGrid');
     if (!grid) return;
-    grid.innerHTML = CATEGORIES.slice(0, 8).map((c, idx) => {
-      const count = LAB_COUNTS[c.name] || 0;
-      const featured = idx === 0 ? 'featured' : '';
-      return `
-        <a class="category-card ${featured} reveal" style="transition-delay:${Math.min(idx*0.05,0.4)}s" href="tienda.html?cat=${encodeURIComponent(c.name)}" data-cat="${escapeHtml(c.name)}">
-          <div class="category-icon"><i class="fa-solid ${c.icon}"></i></div>
-          <h3>${escapeHtml(c.name)}</h3>
-          <p>${escapeHtml(c.desc)}</p>
-          <span class="cat-link">Ver productos (${count}) <i class="fa-solid fa-arrow-right"></i></span>
-        </a>`;
-    }).join('');
+    grid.innerHTML = QUICK_LINKS.map((c, idx) => `
+      <a class="category-card ${idx === 0 ? 'featured' : ''} reveal" style="transition-delay:${Math.min(idx*0.05,0.4)}s" href="${c.href}">
+        <div class="category-icon"><i class="fa-solid ${c.icon}"></i></div>
+        <h3>${escapeHtml(c.name)}</h3>
+        <p>${escapeHtml(c.desc)}</p>
+        <span class="cat-link">${escapeHtml(c.link)} <i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+    `).join('');
 
-    // Categories navigate to tienda.html?cat=... so filters work on the shop page.
     // trigger reveal for dynamically added cards
     requestAnimationFrame(() => {
       grid.querySelectorAll('.reveal').forEach((el, i) => {
@@ -255,15 +244,12 @@
   // ---------- FILTERS / PRODUCTS ----------
   function getFilteredProducts() {
     let list = allProducts.slice();
-    if (state.category && state.category !== 'all') {
-      list = list.filter(p => p.category === state.category);
+    if (state.onlyAvailable) {
+      list = list.filter(p => p.stock > 0);
     }
     if (state.search) {
-      const q = state.search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-      list = list.filter(p => {
-        const hay = (p.name + ' ' + p.code + ' ' + p.category + ' ' + p.tax).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-        return hay.includes(q);
-      });
+      const q = normalizeText(state.search);
+      list = list.filter(p => normalizeText(`${p.name} ${p.code}`).includes(q));
     }
     if (state.sort === 'az') {
       list.sort((a,b) => a.name.localeCompare(b.name, 'es'));
@@ -279,60 +265,29 @@
     return list;
   }
 
-  function renderCategoryFilters() {
-    const container = $('categoryFilters');
-    if (!container) return;
-    const cats = CATEGORIES.map(c => ({ name: c.name, count: LAB_COUNTS[c.name] || 0 }));
-    const normalizeText = value => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    container.innerHTML = `
-      <label class="filter-item filter-all">
-        <input type="radio" name="catFilter" value="all" ${state.category === 'all' ? 'checked' : ''}>
-        <span>Todas las categorías</span>
-        <span class="count">${allProducts.length.toLocaleString('es-MX')}</span>
-      </label>
-      ${cats.map(c => `
-        <label class="filter-item" data-lab="${escapeHtml(normalizeText(c.name))}">
-          <input type="radio" name="catFilter" value="${escapeHtml(c.name)}" ${state.category === c.name ? 'checked' : ''}>
-          <span>${escapeHtml(c.name)}</span>
-          <span class="count">${c.count.toLocaleString('es-MX')}</span>
-        </label>
-      `).join('')}
-      <p class="filter-empty" id="labFilterEmpty" hidden>Sin laboratorios con ese nombre.</p>
-    `;
-    container.querySelectorAll('input[name="catFilter"]').forEach(inp => {
-      inp.addEventListener('change', () => {
-        state.category = inp.value;
-        state.page = 1;
-        renderProducts();
-        renderActiveFilters();
-        updateShopUrl();
-      });
-    });
-    const labInput = $('labFilterInput');
-    if (labInput) labInput.addEventListener('input', () => {
-      const q = normalizeText(labInput.value.trim());
-      let visible = 0;
-      container.querySelectorAll('.filter-item:not(.filter-all)').forEach(label => {
-        const show = !q || (label.dataset.lab || '').includes(q);
-        label.style.display = show ? '' : 'none';
-        if (show) visible++;
-      });
-      const empty = $('labFilterEmpty');
-      if (empty) empty.hidden = visible > 0;
-    });
+  function syncAvailabilityUI() {
+    const box = $('stockFilter');
+    if (box) box.checked = state.onlyAvailable;
   }
 
-  function syncCategoryFilters() {
-    const inputs = qa('input[name="catFilter"]');
-    inputs.forEach(inp => { inp.checked = inp.value === state.category; });
-    renderActiveFilters();
+  function initAvailability() {
+    const box = $('stockFilter');
+    if (!box) return;
+    syncAvailabilityUI();
+    box.addEventListener('change', () => {
+      state.onlyAvailable = box.checked;
+      state.page = 1;
+      renderProducts();
+      renderActiveFilters();
+      updateShopUrl();
+    });
   }
 
   function updateShopUrl() {
     if (pageName() !== 'tienda.html') return;
     const params = new URLSearchParams();
-    if (state.category && state.category !== 'all') params.set('cat', state.category);
     if (state.search) params.set('q', state.search);
+    if (state.onlyAvailable) params.set('stock', '1');
     if (state.sort && state.sort !== 'featured') params.set('sort', state.sort);
     if (state.page > 1) params.set('page', String(state.page));
     const q = params.toString();
@@ -341,12 +296,12 @@
   }
 
   function applyUrlState() {
-    const cat = getParam('cat');
     const q = getParam('q');
     const sort = getParam('sort');
     const focus = getParam('focus');
     const pg = parseInt(getParam('page'), 10);
-    if (cat && CATEGORY_NAMES.has(cat)) state.category = cat;
+    state.onlyAvailable = getParam('stock') === '1';
+    syncAvailabilityUI();
     if (q) { state.search = q; const si=$('searchInput'); if(si){ si.value=q; const sc=$('searchClear'); if(sc) sc.classList.toggle('show', !!q); } }
     if (['az','za','price-asc','price-desc'].includes(sort)) {
       state.sort = sort;
@@ -360,18 +315,18 @@
     const container = $('activeFilters');
     if (!container) return;
     const pills = [];
-    if (state.category && state.category !== 'all') {
-      pills.push(`<span class="filter-pill">${escapeHtml(state.category)} <button type="button" data-clear="category" aria-label="Quitar filtro"><i class="fa-solid fa-xmark"></i></button></span>`);
-    }
     if (state.search) {
       pills.push(`<span class="filter-pill">Búsqueda: "${escapeHtml(state.search)}" <button type="button" data-clear="search" aria-label="Quitar búsqueda"><i class="fa-solid fa-xmark"></i></button></span>`);
     }
+    if (state.onlyAvailable) {
+      pills.push(`<span class="filter-pill">Solo disponibles <button type="button" data-clear="stock" aria-label="Mostrar todos"><i class="fa-solid fa-xmark"></i></button></span>`);
+    }
     container.innerHTML = pills.join('');
-    container.querySelectorAll('[data-clear="category"]').forEach(b => b.addEventListener('click', () => {
-      state.category = 'all'; state.page = 1; syncCategoryFilters(); renderProducts(); updateShopUrl();
-    }));
     container.querySelectorAll('[data-clear="search"]').forEach(b => b.addEventListener('click', () => {
       state.search = ''; const si=$('searchInput'); if(si) si.value=''; const sc=$('searchClear'); if(sc) sc.classList.remove('show'); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
+    }));
+    container.querySelectorAll('[data-clear="stock"]').forEach(b => b.addEventListener('click', () => {
+      state.onlyAvailable = false; syncAvailabilityUI(); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
     }));
   }
 
@@ -408,7 +363,7 @@
           <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
-          <div class="product-cat">${escapeHtml(p.category)}</div>
+          <div class="product-cat">Utility Farma</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
             <div class="product-price">${formatMoney(p.price)}</div>
@@ -483,14 +438,14 @@
         <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
       </div>
       <div class="modal-product-info">
-        <p class="modal-product-cat">${escapeHtml(p.category)}</p>
+        <p class="modal-product-cat">Utility Farma</p>
         <h2 class="modal-product-title">${escapeHtml(p.name)}</h2>
         <div class="detail-price-wrap">
           <div class="detail-price">${formatMoney(p.price)}</div>
           <div class="detail-price-note">Precio en MXN · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
         </div>
         <p class="modal-product-desc">
-          Producto del laboratorio <strong>${escapeHtml(p.lab)}</strong>, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.
+          Producto del catálogo Utility Factors, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.
         </p>
         <div class="modal-product-meta">
           <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> Menudeo y mayoreo</span>
@@ -608,7 +563,7 @@
     lines.push('PRODUCTOS:');
     state.cart.forEach((item, idx) => {
       const unit = getItemPrice(item);
-      lines.push(`${idx + 1}. ${item.name} | Código: ${item.code || item.id} | Cant: ${item.qty} | P. unit: ${formatMoney(unit)} | Subtotal: ${formatMoney(unit * item.qty)} | Lab: ${item.category}`);
+      lines.push(`${idx + 1}. ${item.name} | Código: ${item.code || item.id} | Cant: ${item.qty} | P. unit: ${formatMoney(unit)} | Subtotal: ${formatMoney(unit * item.qty)}`);
     });
     lines.push('');
     lines.push(`Total de piezas: ${getCartCount()}`);
@@ -822,14 +777,8 @@ ${message}`
   function renderFeaturedProducts() {
     const grid = $('featuredProducts');
     if (!grid) return;
-    // pick a nice mix from the labs with the most products in the Excel
-    const picks = [];
-    const want = CATEGORIES.slice(0, 4).map(c => c.name);
-    want.forEach(cat => {
-      const items = allProducts.filter(p => p.category === cat);
-      for (let i=0;i<2 && i<items.length;i++) picks.push(items[i]);
-    });
-    // fallback fill
+    // simple: show the first products with stock. No lab grouping.
+    const picks = allProducts.filter(p => p.stock > 0).slice(0, 8);
     for (let i=0; picks.length < 8 && i < allProducts.length; i++) {
       if (!picks.find(p=>p.id===allProducts[i].id)) picks.push(allProducts[i]);
     }
@@ -841,7 +790,7 @@ ${message}`
           <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
-          <div class="product-cat">${escapeHtml(p.category)}</div>
+          <div class="product-cat">Utility Farma</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
             <div class="product-price">${formatMoney(p.price)}</div>
@@ -890,13 +839,13 @@ ${message}`
         </div>
       </div>
       <div class="product-detail-info reveal">
-        <p class="modal-product-cat">${escapeHtml(p.category)}</p>
+        <p class="modal-product-cat">Utility Farma</p>
         <h2 class="modal-product-title" style="padding-right:0;">${escapeHtml(p.name)}</h2>
         <div class="detail-price-wrap">
           <div class="detail-price">${formatMoney(p.price)}</div>
           <div class="detail-price-note">Precio en MXN · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
         </div>
-        <p class="modal-product-desc">Producto del laboratorio <strong>${escapeHtml(p.lab)}</strong>, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.</p>
+        <p class="modal-product-desc">Producto del catálogo Utility Factors, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.</p>
         <div class="modal-product-meta">
           <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> Menudeo y mayoreo</span>
           <span class="meta-pill"><i class="fa-solid fa-truck-fast"></i> Envío a todo México</span>
@@ -959,7 +908,7 @@ ${message}`
   function renderRelatedProducts(product) {
     const grid = $('relatedProducts');
     if (!grid) return;
-    const list = allProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+    const list = allProducts.filter(p => p.id !== product.id).slice(0, 4);
     grid.innerHTML = list.map(p => `
       <article class="product-card">
         <a class="product-media" href="producto.html?id=${p.id}">
@@ -967,7 +916,7 @@ ${message}`
           <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
-          <div class="product-cat">${escapeHtml(p.category)}</div>
+          <div class="product-cat">Utility Farma</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
             <div class="product-price">${formatMoney(p.price)}</div>
@@ -1003,17 +952,6 @@ ${message}`
       btn.classList.toggle('show', window.scrollY > 600);
     }, {passive:true});
     btn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
-  }
-
-  function initFooterCategoryLinks() {
-    qa('[data-filter-cat]').forEach(link => {
-      link.addEventListener('click', (e) => {
-        const cat = link.dataset.filterCat;
-        if (!cat) return;
-        e.preventDefault();
-        window.location.href = 'tienda.html?cat=' + encodeURIComponent(cat);
-      });
-    });
   }
 
   function initSmoothAnchors() {
@@ -1058,17 +996,16 @@ ${message}`
 
     // clear filters
     on($('clearFilters'), 'click', () => {
-      state.category = 'all';
       state.search = '';
+      state.onlyAvailable = false;
       state.sort = 'featured';
       state.page = 1;
       const si=$('searchInput'); if(si) si.value='';
       const sc=$('searchClear'); if(sc) sc.classList.remove('show');
       const ss=$('sortSelect'); if(ss) ss.value='featured';
-      const lab=$('labFilterInput');
-      if(lab){ lab.value=''; lab.dispatchEvent(new Event('input')); }
-      syncCategoryFilters();
+      syncAvailabilityUI();
       renderProducts();
+      renderActiveFilters();
       updateShopUrl();
     });
 
@@ -1181,10 +1118,9 @@ ${message}`
       initMobileNav();
       initSearch();
       initSort();
+      initAvailability();
       initBackToTop();
-      initFooterCategoryLinks();
       renderCategories();
-      renderCategoryFilters();
       renderProducts();
       renderFeaturedProducts();
       renderProductDetail();

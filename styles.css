@@ -232,6 +232,23 @@ h3{font-size:1.25rem}
 .sort-select:focus{outline:none;border-color:#8cc9a8}
 .results-count{font-size:.88rem;color:var(--muted);font-weight:500;min-width:90px;text-align:right}
 
+/* simple, foolproof filters */
+.shop-info-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:-8px 0 18px;padding:14px 18px;background:var(--bg-alt);
+  border:1px solid var(--line);border-radius:14px;
+}
+.shop-info-bar .results-count{text-align:left;font-weight:700;color:var(--navy)}
+.shop-tip{font-size:.84rem;color:var(--muted);margin:0;display:flex;align-items:center;gap:8px;line-height:1.5}
+.shop-tip i{color:var(--accent-dark)}
+.stock-check{
+  display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 14px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;
+  font-size:.9rem;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;
+}
+.stock-check input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.clear-filters{white-space:nowrap;min-height:48px;display:inline-flex;align-items:center}
+
 .shop-layout{display:grid;grid-template-columns:280px 1fr;gap:32px;align-items:start}
 
 /* filters */
@@ -645,8 +662,10 @@ a.contact-card:hover{border-color:#c9dced;transform:translateY(-2px);box-shadow:
   .category-card p{display:none}
   .shop-toolbar{flex-direction:column;align-items:stretch}
   .search-wrap{max-width:none}
-  .toolbar-right{justify-content:space-between}
+  .toolbar-right{justify-content:space-between;width:100%}
   .results-count{text-align:left}
+  .shop-info-bar{flex-direction:column;align-items:flex-start}
+  .stock-check{flex:1;justify-content:center}
   .contact-cards{grid-template-columns:1fr}
   .form-row{grid-template-columns:1fr;gap:0}
   .contact-form-wrap{padding:24px}
