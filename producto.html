@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Utility Factors - Insumos médicos, industriales y soluciones integrales. Compra por menudeo y mayoreo con envío a todo México." />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' mailto: https://wa.me; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; script-src 'self'; connect-src 'self' https:; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' mailto: https://wa.me https://www.openpay.mx https://sandbox.openpay.mx https://api.openpay.mx; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; script-src 'self' https://www.openpay.mx https://openpay.s3.amazonaws.com; connect-src 'self' https:; frame-src https://www.openpay.mx https://sandbox.openpay.mx https://api.openpay.mx;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Producto | Utility Factors</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
     <div class="container topbar-inner">
       <div class="topbar-left">
         <span><i class="fa-regular fa-clock"></i> Lun-Sáb: 8:00 am - 6:00 pm</span>
-        <span class="hide-sm"><i class="fa-solid fa-location-dot"></i> San Pedro Garza García, NL</span>
+        <span class="hide-sm"><i class="fa-solid fa-location-dot"></i> Sierra de Mico 1000, Las Puentes 1, 2do Sector, 66460 San Nicolás de los Garza, N.L.</span>
       </div>
       <div class="topbar-right">
         <a href="tel:+528124747547"><i class="fa-solid fa-phone"></i> +52 81 2474 7547</a>
@@ -141,14 +141,18 @@
         <ul class="footer-contact">
           <li><i class="fa-solid fa-phone"></i> <a href="tel:+528124747547">+52 81 2474 7547</a></li>
           <li><i class="fa-solid fa-envelope"></i> <a href="mailto:ventas@utilityfactors.com">ventas@utilityfactors.com</a></li>
-          <li><i class="fa-solid fa-location-dot"></i> San Pedro Garza García, NL</li>
+          <li><i class="fa-solid fa-location-dot"></i> Sierra de Mico 1000, Las Puentes 1, 2do Sector, 66460 San Nicolás de los Garza, N.L.</li>
           <li><i class="fa-regular fa-clock"></i> Lun-Sáb: 8:00 am - 6:00 pm</li>
+        </ul>
+        <ul class="footer-legal">
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="privacidad.html">Aviso de privacidad</a></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
       <p>Copyright © 2026 Utility Factors S.A. de C.V. Todos los derechos reservados.</p>
-      <p class="footer-note">Tienda en línea con pago seguro. Precios sujetos a confirmación.</p>
+      <p class="footer-note">Pagos procesados con Openpay. Precios sujetos a confirmación.</p>
     </div>
   </footer>
 
@@ -219,47 +223,54 @@
                 <label class="field">
                   <span>Método de pago *</span>
                   <select name="paymentMethod" id="paymentMethod" required>
-                    <option value="Tarjeta">Tarjeta de crédito / débito</option>
-                    <option value="Transferencia">Transferencia / SPEI</option>
-                    <option value="MercadoPago">Mercado Pago</option>
+                    <option value="Openpay">Openpay · pago en línea seguro</option>
+                    <option value="Transferencia">Transferencia bancaria / SPEI</option>
                   </select>
                 </label>
               </div>
 
               <div class="payment-box" id="paymentBox">
                 <div class="payment-box-head">
-                  <span><i class="fa-solid fa-lock"></i> Pago seguro</span>
+                  <span><i class="fa-solid fa-lock"></i> Pago seguro con <b class="openpay-wordmark">Openpay</b></span>
                   <div class="payment-icons">
                     <i class="fa-brands fa-cc-visa"></i>
                     <i class="fa-brands fa-cc-mastercard"></i>
                     <i class="fa-brands fa-cc-amex"></i>
                   </div>
                 </div>
+                <div class="openpay-banner">
+                  <div class="openpay-mark"><i class="fa-solid fa-shield-halved"></i></div>
+                  <div>
+                    <strong>Checkout oficial de Openpay</strong>
+                    <p><b>Se hace uso de Openpay como pasarela de pagos.</b> Después de confirmar tu pedido, te enviaremos el enlace seguro oficial para completar el cobro. Nunca capturamos datos de tarjeta en este sitio.</p>
+                  </div>
+                </div>
                 <div class="payment-card-fields" id="cardFields">
                   <div class="secure-pay-notice">
-                    <div class="secure-pay-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="secure-pay-icon"><i class="fa-solid fa-user-shield"></i></div>
                     <div>
-                      <strong>Pago procesado por pasarela segura</strong>
-                      <p>Por tu seguridad, <b>no capturamos datos de tarjeta en esta página</b>. Al confirmar, un asesor te enviará un <b>link de pago seguro</b> (Stripe/Mercado Pago) con el total confirmado, o podrás pagar por transferencia.</p>
+                      <strong>Protegido de extremo a extremo</strong>
+                      <p>Tu pago se procesa en la plataforma segura de Openpay. Si eliges tarjeta, la transacción se valida con <b>3D Secure</b> según la configuración de la pasarela. También podrás usar los métodos habilitados por Openpay: tarjeta, efectivo, transferencia o Kueski.</p>
                     </div>
                   </div>
                   <ul class="secure-points">
-                    <li><i class="fa-solid fa-lock"></i> Conexión cifrada HTTPS</li>
-                    <li><i class="fa-solid fa-user-shield"></i> Sin almacenar datos sensibles</li>
-                    <li><i class="fa-solid fa-circle-check"></i> Confirmación de total antes del cobro</li>
+                    <li><i class="fa-solid fa-lock"></i> Checkout seguro y cifrado</li>
+                    <li><i class="fa-solid fa-user-shield"></i> Sin datos de tarjeta en nuestro sitio</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Total confirmado antes del cobro</li>
+                    <li><i class="fa-solid fa-shield-halved"></i> Validación 3D Secure en tarjetas</li>
                   </ul>
                 </div>
                 <div class="payment-alt" id="paymentAlt" style="display:none;">
-                  <p><i class="fa-solid fa-circle-info"></i> Al confirmar, recibirás las instrucciones de pago y la confirmación de tu pedido por correo/WhatsApp.</p>
+                  <p><i class="fa-solid fa-building-columns"></i> Al confirmar, recibirás los datos bancarios y el total confirmado por un canal oficial. Para pago en línea, elige Openpay.</p>
                 </div>
               </div>
 
               <label class="field"><span>Notas del pedido</span><textarea name="notes" rows="3" placeholder="Indicaciones especiales, horario de entrega, etc."></textarea></label>
 
               <button type="submit" class="btn btn-primary btn-block btn-lg" id="placeOrderBtn">
-                <i class="fa-solid fa-lock"></i> Confirmar y pagar
+                <i class="fa-solid fa-lock"></i> Confirmar y recibir link de pago
               </button>
-              <p class="form-note center">Al confirmar aceptas ser contactado para validar disponibilidad y precios según volumen.</p>
+              <p class="form-note center">Al confirmar aceptas ser contactado para validar disponibilidad y precios según volumen, además de nuestros <a href="terminos.html" target="_blank" rel="noopener noreferrer">Términos</a> y <a href="privacidad.html" target="_blank" rel="noopener noreferrer">Aviso de privacidad</a>.</p>
             </form>
           </div>
           <div class="checkout-side">

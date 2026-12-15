@@ -139,7 +139,7 @@
 
     container.innerHTML = state.cart.map(item => `
       <div class="cart-item">
-        <img class="cart-item-img" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" onerror="this.src='${FALLBACK_IMG}'">
+        <img class="cart-item-img" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}">
         <div class="cart-item-info">
           <div class="cart-item-name">${escapeHtml(item.name)}</div>
           <div class="cart-item-cat">${escapeHtml(item.category)} · ${escapeHtml(item.purchaseType)}</div>
@@ -354,7 +354,7 @@
       <article class="product-card" data-product-id="${p.id}">
         <a class="product-media" href="producto.html?id=${p.id}" data-open-product="${p.id}">
           <span class="product-badge">Menudeo / Mayoreo</span>
-          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';this.style.objectFit='contain';this.style.padding='30px';">
+          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
           <div class="product-cat">${escapeHtml(p.category)}</div>
@@ -429,7 +429,7 @@
     const body = $('productModalBody');
     body.innerHTML = `
       <div class="modal-product-media">
-        <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+        <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
       </div>
       <div class="modal-product-info">
         <p class="modal-product-cat">${escapeHtml(p.category)}</p>
@@ -523,7 +523,7 @@
     const container = $('checkoutSummaryItems');
     container.innerHTML = state.cart.map(item => `
       <div class="summary-item">
-        <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" onerror="this.src='${FALLBACK_IMG}'">
+        <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}">
         <div class="summary-item-info">
           <div class="summary-item-name">${escapeHtml(item.name)}</div>
           <div class="summary-item-meta">${escapeHtml(item.purchaseType)} · Cant: ${item.qty}</div>
@@ -546,6 +546,7 @@
     lines.push(`Dirección: ${formData.address}`);
     lines.push(`Tipo de compra: ${formData.purchaseType}`);
     lines.push(`Método de pago: ${formData.paymentMethod}`);
+    if (formData.paymentMethod === 'Openpay') lines.push('Pasarela: Openpay (checkout seguro)');
     lines.push(`Notas: ${formData.notes || '-'}`);
     lines.push('');
     lines.push('PRODUCTOS:');
@@ -602,12 +603,10 @@
 
     // Configure success message based on payment method
     const msg = $('successMessage');
-    if (data.paymentMethod === 'Tarjeta') {
-      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Un asesor confirmará disponibilidad y el total final (menudeo/mayoreo) para procesar tu pago de forma segura y coordinar el envío.`;
-    } else if (data.paymentMethod === 'Transferencia') {
-      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Te enviaremos los datos de transferencia/SPEI y el total confirmado por WhatsApp o correo.`;
+    if (data.paymentMethod === 'Openpay') {
+      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Un asesor confirmará disponibilidad y el total final (menudeo/mayoreo) y te enviará el enlace oficial de pago de Openpay para completar la transacción de forma segura.`;
     } else {
-      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Te compartiremos el link de pago de Mercado Pago con el total confirmado.`;
+      msg.textContent = `Gracias ${data.name.split(' ')[0]}. Recibimos tu pedido ${orderId}. Te enviaremos los datos de transferencia/SPEI y el total confirmado por WhatsApp o correo.`;
     }
 
     // clear cart
@@ -633,16 +632,13 @@
     const method = $('paymentMethod').value;
     const cardFields = $('cardFields');
     const paymentAlt = $('paymentAlt');
-    if (method === 'Tarjeta') {
+    if (method === 'Openpay') {
       cardFields.style.display = '';
       paymentAlt.style.display = 'none';
     } else {
       cardFields.style.display = 'none';
       paymentAlt.style.display = '';
-      const msg = method === 'Transferencia'
-        ? '<i class="fa-solid fa-building-columns"></i> Al confirmar, recibirás los datos bancarios para transferencia/SPEI y la confirmación de tu pedido por un canal oficial.'
-        : '<i class="fa-solid fa-link"></i> Al confirmar, recibirás un enlace de pago seguro de Mercado Pago junto con el total confirmado.';
-      paymentAlt.innerHTML = `<p>${msg}</p>`;
+      paymentAlt.innerHTML = '<p><i class="fa-solid fa-building-columns"></i> Al confirmar, recibirás los datos bancarios para transferencia/SPEI y la confirmación de tu pedido por un canal oficial. Para pago en línea con tarjeta u otros métodos, elige Openpay.</p>';
     }
   }
 
@@ -780,7 +776,7 @@ ${message}`
       <article class="product-card">
         <a class="product-media" href="producto.html?id=${p.id}">
           <span class="product-badge">Menudeo / Mayoreo</span>
-          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';this.style.objectFit='contain';this.style.padding='30px';">
+          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
           <div class="product-cat">${escapeHtml(p.category)}</div>
@@ -828,7 +824,7 @@ ${message}`
     container.innerHTML = `
       <div class="product-detail-media reveal">
         <div class="product-detail-media-inner">
-          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
         </div>
       </div>
       <div class="product-detail-info reveal">
@@ -902,7 +898,7 @@ ${message}`
       <article class="product-card">
         <a class="product-media" href="producto.html?id=${p.id}">
           <span class="product-badge">Menudeo / Mayoreo</span>
-          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';this.style.objectFit='contain';this.style.padding='30px';">
+          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
           <div class="product-cat">${escapeHtml(p.category)}</div>
@@ -924,6 +920,17 @@ ${message}`
   }
 
   // ---------- MISC ----------
+  function initImageFallback() {
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG' || img.dataset.ufFallback === '1') return;
+      img.dataset.ufFallback = '1';
+      img.src = FALLBACK_IMG;
+      img.style.objectFit = 'contain';
+      img.style.padding = '24px';
+    }, true);
+  }
+
   function initBackToTop() {
     const btn = $('backToTop');
     window.addEventListener('scroll', () => {
@@ -1112,6 +1119,7 @@ ${message}`
       renderFeaturedProducts();
       renderProductDetail();
       renderCart();
+      initImageFallback();
       syncPaymentUI();
       initScrollProgress();
       initHeaderScroll();
