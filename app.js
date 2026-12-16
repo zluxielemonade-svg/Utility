@@ -11,23 +11,35 @@
 
   // ---------- DATA / CONFIG ----------
   const FALLBACK_IMG = 'product-placeholder.svg';
+  const SITE_SECTIONS = [
+    { key: 'all', label: 'Todo' },
+    { key: 'Farmacia', label: 'Farmacia' },
+    { key: 'Insumos Médicos', label: 'Insumos médicos' },
+    { key: 'Otros productos', label: 'Otros productos' }
+  ];
 
-  // Products come from products.js (generated from "PRECIOS MAYO 2026 UTILITY FARMA.xlsx").
+  // Products come from products.js (Excel catalog) plus curated web-sourced items.
   const allProducts = (window.PRODUCTS || []).map((p, i) => {
     const id = String(p.id || p.code || (i + 1));
     const category = String(p.cat || p.lab || 'Utility Farma');
+    const section = String(p.section || (String(p.id || '').startsWith('uf-') ? 'Otros productos' : 'Farmacia'));
+    const price = Number(p.price) || 0;
+    const quoteOnly = !!p.quoteOnly || (price === 0 && String(p.id || '').startsWith('uf-'));
     return {
       id,
       code: String(p.code || id),
       name: String(p.name || 'Producto sin nombre'),
       category,
+      section,
       catSlug: p.catSlug || slugify(category),
       img: p.img || FALLBACK_IMG,
       url: p.url || `producto.html?id=${encodeURIComponent(id)}`,
+      sourceUrl: p.sourceUrl || '',
       lab: String(p.lab || category),
       tax: String(p.tax || ''),
       stock: Number(p.stock) || 0,
-      price: Number(p.price) || 0
+      price,
+      quoteOnly
     };
   });
 
@@ -35,15 +47,16 @@
 
   // Simple shortcuts used on the home page. No technical lab lists.
   const QUICK_LINKS = [
-    { name: 'Ver todo el catálogo', icon: 'fa-grid-2', desc: 'Todos los productos con su precio visible.', href: 'tienda.html', link: 'Ver productos' },
-    { name: 'Solo disponibles', icon: 'fa-circle-check', desc: 'Muestra únicamente lo que hay en existencia.', href: 'tienda.html?stock=1', link: 'Ver disponibles' },
-    { name: 'Más baratos', icon: 'fa-tag', desc: 'Ordena el catálogo de menor a mayor precio.', href: 'tienda.html?sort=price-asc', link: 'Ver precios bajos' },
-    { name: 'Buscar por código', icon: 'fa-barcode', desc: 'Encuentra un producto con su código o SKU.', href: 'tienda.html?focus=search', link: 'Buscar ahora' }
+    { name: 'Ver todo el catálogo', icon: 'fa-pills', desc: 'Todos los productos en un solo lugar.', href: 'tienda.html', link: 'Ver productos' },
+    { name: 'Insumos médicos', icon: 'fa-stethoscope', desc: 'Equipo e insumos médicos con foto y ficha.', href: 'tienda.html?section=Insumos%20M%C3%A9dicos', link: 'Ver insumos' },
+    { name: 'Otros productos', icon: 'fa-helmet-safety', desc: 'Protección personal y más productos.', href: 'tienda.html?section=Otros%20productos', link: 'Ver otros' },
+    { name: 'Solo disponibles', icon: 'fa-circle-check', desc: 'Muestra lo que hay en existencia.', href: 'tienda.html?stock=1', link: 'Ver disponibles' }
   ];
 
   // ---------- STATE ----------
   const state = {
     search: '',
+    section: 'all',
     onlyAvailable: false,
     sort: 'featured',
     page: 1,
@@ -64,7 +77,16 @@
   function slugify(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-'); }
   function normalizeText(value){ return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
   function formatMoney(n){
-    return '$' + Number(n).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const num = Number(n) || 0;
+    return '$' + num.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function priceLabel(p){
+    if (!p) return '';
+    if (p.quoteOnly || (Number(p.price) || 0) <= 0) return 'A cotizar';
+    return formatMoney(p.price);
+  }
+  function hasBuyPrice(p){
+    return !!p && !p.quoteOnly && (Number(p.price) || 0) > 0;
   }
   function getCartCount(){ return state.cart.reduce((s,i)=>s+i.qty,0); }
   function saveCart(){ localStorage.setItem('uf_cart', JSON.stringify(state.cart)); }
@@ -87,7 +109,8 @@
   function getProductById(id){ return productMap.get(String(id)); }
   function getItemPrice(item){
     const p = getProductById(item.id);
-    return p ? p.price : (Number(item.price) || 0);
+    if (p) return p.quoteOnly ? 0 : p.price;
+    return (Number(item.price) || 0);
   }
   function getCartSubtotal(){
     return state.cart.reduce((sum, item) => sum + getItemPrice(item) * (Number(item.qty) || 0), 0);
@@ -97,6 +120,11 @@
   function addToCart(productId, qty = 1, purchaseType = 'Menudeo') {
     const product = getProductById(productId);
     if (!product) return;
+    if (!hasBuyPrice(product)) {
+      const msg = encodeURIComponent(`Hola, me interesa cotizar este producto: ${product.name} (Código: ${product.code})`);
+      window.open(`https://wa.me/528115879131?text=${msg}`, '_blank', 'noopener');
+      return;
+    }
     const existing = state.cart.find(i => i.id === productId && i.purchaseType === purchaseType);
     if (existing) {
       existing.qty += qty;
@@ -244,21 +272,24 @@
   // ---------- FILTERS / PRODUCTS ----------
   function getFilteredProducts() {
     let list = allProducts.slice();
+    if (state.section && state.section !== 'all') {
+      list = list.filter(p => p.section === state.section || p.category === state.section);
+    }
     if (state.onlyAvailable) {
       list = list.filter(p => p.stock > 0);
     }
     if (state.search) {
       const q = normalizeText(state.search);
-      list = list.filter(p => normalizeText(`${p.name} ${p.code}`).includes(q));
+      list = list.filter(p => normalizeText(`${p.name} ${p.code} ${p.category} ${p.section}`).includes(q));
     }
     if (state.sort === 'az') {
       list.sort((a,b) => a.name.localeCompare(b.name, 'es'));
     } else if (state.sort === 'za') {
       list.sort((a,b) => b.name.localeCompare(a.name, 'es'));
     } else if (state.sort === 'price-asc') {
-      list.sort((a,b) => a.price - b.price);
+      list.sort((a,b) => (hasBuyPrice(a) ? a.price : Number.POSITIVE_INFINITY) - (hasBuyPrice(b) ? b.price : Number.POSITIVE_INFINITY));
     } else if (state.sort === 'price-desc') {
-      list.sort((a,b) => b.price - a.price);
+      list.sort((a,b) => (hasBuyPrice(b) ? b.price : -1) - (hasBuyPrice(a) ? a.price : -1));
     } else {
       // featured: keep original order but stable
     }
@@ -283,10 +314,29 @@
     });
   }
 
+  function syncSectionUI() {
+    const sel = $('sectionSelect');
+    if (sel) sel.value = state.section || 'all';
+  }
+
+  function initSection() {
+    const sel = $('sectionSelect');
+    if (!sel) return;
+    syncSectionUI();
+    sel.addEventListener('change', () => {
+      state.section = sel.value || 'all';
+      state.page = 1;
+      renderProducts();
+      renderActiveFilters();
+      updateShopUrl();
+    });
+  }
+
   function updateShopUrl() {
     if (pageName() !== 'tienda.html') return;
     const params = new URLSearchParams();
     if (state.search) params.set('q', state.search);
+    if (state.section && state.section !== 'all') params.set('section', state.section);
     if (state.onlyAvailable) params.set('stock', '1');
     if (state.sort && state.sort !== 'featured') params.set('sort', state.sort);
     if (state.page > 1) params.set('page', String(state.page));
@@ -297,11 +347,15 @@
 
   function applyUrlState() {
     const q = getParam('q');
+    const section = getParam('section');
     const sort = getParam('sort');
     const focus = getParam('focus');
     const pg = parseInt(getParam('page'), 10);
+    const allowedSections = new Set(['all','Farmacia','Insumos Médicos','Otros productos']);
+    state.section = allowedSections.has(section) ? section : 'all';
     state.onlyAvailable = getParam('stock') === '1';
     syncAvailabilityUI();
+    syncSectionUI();
     if (q) { state.search = q; const si=$('searchInput'); if(si){ si.value=q; const sc=$('searchClear'); if(sc) sc.classList.toggle('show', !!q); } }
     if (['az','za','price-asc','price-desc'].includes(sort)) {
       state.sort = sort;
@@ -315,6 +369,10 @@
     const container = $('activeFilters');
     if (!container) return;
     const pills = [];
+    if (state.section && state.section !== 'all') {
+      const label = state.section === 'Otros productos' ? 'Otros productos (protección personal)' : state.section;
+      pills.push(`<span class="filter-pill">Sección: ${escapeHtml(label)} <button type="button" data-clear="section" aria-label="Quitar sección"><i class="fa-solid fa-xmark"></i></button></span>`);
+    }
     if (state.search) {
       pills.push(`<span class="filter-pill">Búsqueda: "${escapeHtml(state.search)}" <button type="button" data-clear="search" aria-label="Quitar búsqueda"><i class="fa-solid fa-xmark"></i></button></span>`);
     }
@@ -322,6 +380,9 @@
       pills.push(`<span class="filter-pill">Solo disponibles <button type="button" data-clear="stock" aria-label="Mostrar todos"><i class="fa-solid fa-xmark"></i></button></span>`);
     }
     container.innerHTML = pills.join('');
+    container.querySelectorAll('[data-clear="section"]').forEach(b => b.addEventListener('click', () => {
+      state.section = 'all'; syncSectionUI(); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
+    }));
     container.querySelectorAll('[data-clear="search"]').forEach(b => b.addEventListener('click', () => {
       state.search = ''; const si=$('searchInput'); if(si) si.value=''; const sc=$('searchClear'); if(sc) sc.classList.remove('show'); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
     }));
@@ -356,26 +417,32 @@
       return;
     }
 
-    grid.innerHTML = pageItems.map(p => `
+    grid.innerHTML = pageItems.map(p => {
+      const quote = !hasBuyPrice(p);
+      const stockLabel = p.stock > 0 ? 'Disponible' : (quote ? 'Bajo pedido' : 'Sin existencia');
+      const stockClass = p.stock > 0 ? '' : (quote ? 'quote' : 'out');
+      return `
       <article class="product-card" data-product-id="${p.id}">
         <a class="product-media" href="producto.html?id=${p.id}" data-open-product="${p.id}">
-          <span class="product-badge">Menudeo / Mayoreo</span>
+          <span class="product-badge">${quote ? escapeHtml(p.category) : 'Menudeo / Mayoreo'}</span>
           <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
-          <div class="product-cat">Utility Farma</div>
+          <div class="product-cat">${escapeHtml(p.category || 'Utility Farma')}</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
-            <div class="product-price">${formatMoney(p.price)}</div>
-            <div class="product-stock ${p.stock > 0 ? '' : 'out'}"><i class="fa-solid fa-circle"></i> ${p.stock > 0 ? 'Disponible' : 'Sin existencia'}</div>
+            <div class="product-price ${quote ? 'is-quote' : ''}">${priceLabel(p)}</div>
+            <div class="product-stock ${stockClass}"><i class="fa-solid fa-circle"></i> ${stockLabel}</div>
           </div>
         </div>
         <div class="product-actions">
           <a class="btn btn-outline" href="producto.html?id=${p.id}"><i class="fa-regular fa-eye"></i> Ver</a>
-          <button class="btn btn-primary" data-add="${p.id}"><i class="fa-solid fa-cart-plus"></i> Agregar</button>
+          ${quote
+            ? `<a class="btn btn-primary" href="https://wa.me/528115879131?text=${encodeURIComponent(`Hola, me interesa cotizar: ${p.name} (Código: ${p.code})`)}" target="_blank" rel="noopener noreferrer" data-quote="${p.id}"><i class="fa-brands fa-whatsapp"></i> Cotizar</a>`
+            : `<button class="btn btn-primary" data-add="${p.id}"><i class="fa-solid fa-cart-plus"></i> Agregar</button>`}
         </div>
       </article>
-    `).join('');
+    `;}).join('');
 
     // wire
     grid.querySelectorAll('[data-add]').forEach(btn => {
@@ -433,27 +500,38 @@
     modalQty = 1;
     modalPurchaseType = 'Menudeo';
     const body = $('productModalBody');
+    const quote = !hasBuyPrice(p);
+    const waQuote = `https://wa.me/528115879131?text=${encodeURIComponent(`Hola, me interesa cotizar: ${p.name} (Código: ${p.code})`)}`;
     body.innerHTML = `
       <div class="modal-product-media">
         <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}">
       </div>
       <div class="modal-product-info">
-        <p class="modal-product-cat">Utility Farma</p>
+        <p class="modal-product-cat">${escapeHtml(p.category || 'Utility Farma')}</p>
         <h2 class="modal-product-title">${escapeHtml(p.name)}</h2>
         <div class="detail-price-wrap">
-          <div class="detail-price">${formatMoney(p.price)}</div>
-          <div class="detail-price-note">Precio en MXN · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
+          <div class="detail-price ${quote ? 'is-quote' : ''}">${priceLabel(p)}</div>
+          <div class="detail-price-note">${quote ? 'Precio sujeto a cotización' : 'Precio en MXN'} · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
         </div>
         <p class="modal-product-desc">
-          Producto del catálogo Utility Factors, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.
+          ${quote
+            ? `Producto de <strong>${escapeHtml(p.category)}</strong> disponible para cotización. Te atendemos por WhatsApp para confirmar precio, existencia y tiempo de entrega.`
+            : `Producto del catálogo Utility Factors, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.`}
         </p>
         <div class="modal-product-meta">
-          <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> Menudeo y mayoreo</span>
+          <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> ${quote ? 'Cotización personalizada' : 'Menudeo y mayoreo'}</span>
           <span class="meta-pill"><i class="fa-solid fa-truck-fast"></i> Envío disponible</span>
-          <span class="meta-pill"><i class="fa-solid ${p.stock > 0 ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${p.stock > 0 ? `${p.stock} disponibles` : 'Sin existencia'}</span>
+          <span class="meta-pill"><i class="fa-solid ${p.stock > 0 ? 'fa-circle-check' : (quote ? 'fa-clock' : 'fa-circle-xmark')}"></i> ${p.stock > 0 ? `${p.stock} disponibles` : (quote ? 'Bajo pedido' : 'Sin existencia')}</span>
         </div>
         <div class="modal-purchase-box">
-          <h4>Configura tu pedido</h4>
+          <h4>${quote ? 'Solicita tu cotización' : 'Configura tu pedido'}</h4>
+          ${quote ? `
+            <p class="modal-note" style="margin-top:0;"><i class="fa-solid fa-circle-info"></i> Este producto se cotiza por WhatsApp para darte precio y disponibilidad actualizados.</p>
+            <div class="modal-actions">
+              <a class="btn btn-primary" href="${waQuote}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
+              <a class="btn btn-outline" href="producto.html?id=${p.id}"><i class="fa-regular fa-eye"></i> Ver detalle</a>
+            </div>
+          ` : `
           <div class="purchase-type-row">
             <button type="button" class="purchase-type active" data-ptype="Menudeo">Menudeo</button>
             <button type="button" class="purchase-type" data-ptype="Mayoreo">Mayoreo</button>
@@ -471,6 +549,7 @@
             <button class="btn btn-outline" id="modalBuyNow"><i class="fa-solid fa-bolt"></i> Comprar ahora</button>
           </div>
           <p class="modal-note"><i class="fa-solid fa-circle-info"></i> Precios publicados en MXN. Los precios y existencias pueden cambiar sin previo aviso; el total se confirma antes del cobro.</p>
+          `}
         </div>
       </div>
     `;
@@ -836,6 +915,8 @@ ${message}`
     if (bc) bc.textContent = p.name;
     document.title = p.name + ' | Utility Factors';
 
+    const quote = !hasBuyPrice(p);
+    const waQuote = `https://wa.me/528115879131?text=${encodeURIComponent(`Hola, me interesa cotizar: ${p.name} (Código: ${p.code})`)}`;
     container.innerHTML = `
       <div class="product-detail-media reveal">
         <div class="product-detail-media-inner">
@@ -843,20 +924,32 @@ ${message}`
         </div>
       </div>
       <div class="product-detail-info reveal">
-        <p class="modal-product-cat">Utility Farma</p>
+        <div class="detail-top-actions">
+          <button type="button" class="btn btn-outline btn-sm detail-back-btn" id="detailBackBtn"><i class="fa-solid fa-arrow-left"></i> Volver atrás</button>
+        </div>
+        <p class="modal-product-cat">${escapeHtml(p.category || 'Utility Farma')}</p>
         <h2 class="modal-product-title" style="padding-right:0;">${escapeHtml(p.name)}</h2>
         <div class="detail-price-wrap">
-          <div class="detail-price">${formatMoney(p.price)}</div>
-          <div class="detail-price-note">Precio en MXN · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
+          <div class="detail-price ${quote ? 'is-quote' : ''}">${priceLabel(p)}</div>
+          <div class="detail-price-note">${quote ? 'Precio sujeto a cotización' : 'Precio en MXN'} · Código ${escapeHtml(p.code)}${p.tax ? ' · ' + escapeHtml(p.tax) : ''}</div>
         </div>
-        <p class="modal-product-desc">Producto del catálogo Utility Factors, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.</p>
+        <p class="modal-product-desc">${quote
+          ? `Producto de <strong>${escapeHtml(p.category)}</strong> disponible para cotización. Escríbenos por WhatsApp y te confirmamos precio, existencia y entrega.`
+          : `Producto del catálogo Utility Factors, disponible para venta por <strong>menudeo y mayoreo</strong>. El total se calcula automáticamente en el carrito y se confirma antes del cobro.`}</p>
         <div class="modal-product-meta">
-          <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> Menudeo y mayoreo</span>
+          <span class="meta-pill"><i class="fa-solid fa-boxes-stacked"></i> ${quote ? 'Cotización personalizada' : 'Menudeo y mayoreo'}</span>
           <span class="meta-pill"><i class="fa-solid fa-truck-fast"></i> Envío a todo México</span>
-          <span class="meta-pill"><i class="fa-solid ${p.stock > 0 ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${p.stock > 0 ? `${p.stock} disponibles` : 'Sin existencia'}</span>
+          <span class="meta-pill"><i class="fa-solid ${p.stock > 0 ? 'fa-circle-check' : (quote ? 'fa-clock' : 'fa-circle-xmark')}"></i> ${p.stock > 0 ? `${p.stock} disponibles` : (quote ? 'Bajo pedido' : 'Sin existencia')}</span>
         </div>
         <div class="modal-purchase-box">
-          <h4>Configura tu pedido</h4>
+          <h4>${quote ? 'Solicita tu cotización' : 'Configura tu pedido'}</h4>
+          ${quote ? `
+            <p class="modal-note" style="margin-top:0;"><i class="fa-solid fa-circle-info"></i> Este producto se cotiza por WhatsApp para darte precio y disponibilidad actualizados.</p>
+            <div class="modal-actions">
+              <a class="btn btn-primary" id="detailWhatsApp" href="${waQuote}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
+              <a class="btn btn-outline" href="tienda.html"><i class="fa-solid fa-store"></i> Ver tienda</a>
+            </div>
+          ` : `
           <div class="purchase-type-row" id="detailPurchaseTypes">
             <button type="button" class="purchase-type active" data-ptype="Menudeo">Menudeo</button>
             <button type="button" class="purchase-type" data-ptype="Mayoreo">Mayoreo</button>
@@ -874,14 +967,20 @@ ${message}`
             <a class="btn btn-outline" id="detailWhatsApp" target="_blank" rel="noopener noreferrer" href="https://wa.me/528115879131?text=${encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Código ${p.code}, ${formatMoney(p.price)} MXN)`)}"><i class="fa-brands fa-whatsapp"></i> Cotizar por WhatsApp</a>
           </div>
           <p class="modal-note"><i class="fa-solid fa-circle-info"></i> Precios publicados en MXN. Los precios y existencias pueden cambiar sin previo aviso; el total se confirma antes del cobro.</p>
+          `}
         </div>
         <div class="product-detail-assurance">
-          <div class="assurance-item"><i class="fa-solid fa-shield-halved"></i><span>Pago seguro por link oficial</span></div>
+          <div class="assurance-item"><i class="fa-solid fa-shield-halved"></i><span>Atención confiable</span></div>
           <div class="assurance-item"><i class="fa-solid fa-headset"></i><span>Asesoría personalizada</span></div>
           <div class="assurance-item"><i class="fa-solid fa-file-invoice"></i><span>Facturación disponible</span></div>
         </div>
       </div>
     `;
+
+    on($('detailBackBtn'), 'click', () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = 'tienda.html';
+    });
 
     let ptype = 'Menudeo';
     let qty = 1;
@@ -896,13 +995,13 @@ ${message}`
     });
     function updateWa(){
       const wa = $('detailWhatsApp');
-      if (wa) wa.href = 'https://wa.me/528115879131?text=' + encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Cantidad: ${qty}, ${ptype})`);
+      if (wa && !quote) wa.href = 'https://wa.me/528115879131?text=' + encodeURIComponent(`Hola, me interesa este producto: ${p.name} (Cantidad: ${qty}, ${ptype})`);
     }
-    on($('detailQtyDec'), 'click', () => { qty = Math.max(1, qty-1); qtyInput.value = qty; updateWa(); });
-    on($('detailQtyInc'), 'click', () => { qty = Math.min(9999, qty+1); qtyInput.value = qty; updateWa(); });
-    on(qtyInput, 'input', () => { qty = Math.max(1, Math.min(9999, parseInt(qtyInput.value,10)||1)); updateWa(); });
+    on($('detailQtyDec'), 'click', () => { qty = Math.max(1, qty-1); if (qtyInput) qtyInput.value = qty; updateWa(); });
+    on($('detailQtyInc'), 'click', () => { qty = Math.min(9999, qty+1); if (qtyInput) qtyInput.value = qty; updateWa(); });
+    on(qtyInput, 'input', () => { qty = Math.max(1, Math.min(9999, parseInt(qtyInput?.value,10)||1)); updateWa(); });
     on($('detailAddToCart'), 'click', () => {
-      qty = Math.max(1, Math.min(9999, parseInt(qtyInput.value,10)||1));
+      qty = Math.max(1, Math.min(9999, parseInt(qtyInput?.value,10)||1));
       addToCart(p.id, qty, ptype);
     });
 
@@ -912,27 +1011,38 @@ ${message}`
   function renderRelatedProducts(product) {
     const grid = $('relatedProducts');
     if (!grid) return;
-    const list = allProducts.filter(p => p.id !== product.id).slice(0, 4);
-    grid.innerHTML = list.map(p => `
+    const sameCat = allProducts.filter(p => p.id !== product.id && p.category === product.category);
+    const sameSection = allProducts.filter(p => p.id !== product.id && p.section === product.section && p.category !== product.category);
+    const fallback = allProducts.filter(p => p.id !== product.id);
+    const list = (sameCat.length ? sameCat : []).concat(sameSection, fallback)
+      .filter((p, i, arr) => arr.findIndex(x => x.id === p.id) === i)
+      .slice(0, 4);
+    grid.innerHTML = list.map(p => {
+      const quote = !hasBuyPrice(p);
+      const stockLabel = p.stock > 0 ? 'Disponible' : (quote ? 'Bajo pedido' : 'Sin existencia');
+      const stockClass = p.stock > 0 ? '' : (quote ? 'quote' : 'out');
+      return `
       <article class="product-card">
         <a class="product-media" href="producto.html?id=${p.id}">
-          <span class="product-badge">Menudeo / Mayoreo</span>
+          <span class="product-badge">${quote ? escapeHtml(p.category) : 'Menudeo / Mayoreo'}</span>
           <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy">
         </a>
         <div class="product-body">
-          <div class="product-cat">Utility Farma</div>
+          <div class="product-cat">${escapeHtml(p.category || 'Utility Farma')}</div>
           <h3 class="product-name" title="${escapeHtml(p.name)}"><a href="producto.html?id=${p.id}">${escapeHtml(p.name)}</a></h3>
           <div class="product-meta">
-            <div class="product-price">${formatMoney(p.price)}</div>
-            <div class="product-stock ${p.stock > 0 ? '' : 'out'}"><i class="fa-solid fa-circle"></i> ${p.stock > 0 ? 'Disponible' : 'Sin existencia'}</div>
+            <div class="product-price ${quote ? 'is-quote' : ''}">${priceLabel(p)}</div>
+            <div class="product-stock ${stockClass}"><i class="fa-solid fa-circle"></i> ${stockLabel}</div>
           </div>
         </div>
         <div class="product-actions">
           <a class="btn btn-outline" href="producto.html?id=${p.id}"><i class="fa-regular fa-eye"></i> Ver</a>
-          <button class="btn btn-primary" data-add="${p.id}"><i class="fa-solid fa-cart-plus"></i> Agregar</button>
+          ${quote
+            ? `<a class="btn btn-primary" href="https://wa.me/528115879131?text=${encodeURIComponent(`Hola, me interesa cotizar: ${p.name} (Código: ${p.code})`)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Cotizar</a>`
+            : `<button class="btn btn-primary" data-add="${p.id}"><i class="fa-solid fa-cart-plus"></i> Agregar</button>`}
         </div>
       </article>
-    `).join('');
+    `;}).join('');
     grid.querySelectorAll('[data-add]').forEach(btn => {
       btn.addEventListener('click', (e) => { e.preventDefault(); addToCart(btn.dataset.add, 1, 'Menudeo'); });
     });
@@ -1003,11 +1113,13 @@ ${message}`
       state.search = '';
       state.onlyAvailable = false;
       state.sort = 'featured';
+      state.section = 'all';
       state.page = 1;
       const si=$('searchInput'); if(si) si.value='';
       const sc=$('searchClear'); if(sc) sc.classList.remove('show');
       const ss=$('sortSelect'); if(ss) ss.value='featured';
       syncAvailabilityUI();
+      syncSectionUI();
       renderProducts();
       renderActiveFilters();
       updateShopUrl();
@@ -1116,13 +1228,14 @@ ${message}`
 
   function init() {
     try {
-      applyUrlState();
       bindEvents();
       initHeroSlider();
       initMobileNav();
       initSearch();
       initSort();
       initAvailability();
+      initSection();
+      applyUrlState();
       initBackToTop();
       renderCategories();
       renderProducts();
@@ -1136,6 +1249,10 @@ ${message}`
       initReveal();
       initCounters();
       initParallax();
+      // Re-apply URL state after all init listeners are attached.
+      applyUrlState();
+      renderActiveFilters();
+      renderProducts();
       window.UF = { addToCart, openCart };
       console.log('Utility Factors store ready. Products:', allProducts.length);
     } catch (err) {
@@ -1145,10 +1262,12 @@ ${message}`
     }
   }
 
+  let _didInit = false;
+  function safeInit(){ if (_didInit) return; _didInit = true; init(); }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', safeInit);
   } else {
-    init();
+    safeInit();
   }
 
 })();
