@@ -11,18 +11,13 @@
 
   // ---------- DATA / CONFIG ----------
   const FALLBACK_IMG = 'product-placeholder.svg';
-  const SITE_SECTIONS = [
-    { key: 'all', label: 'Todo' },
-    { key: 'Farmacia', label: 'Farmacia' },
-    { key: 'Insumos Médicos', label: 'Insumos médicos' },
-    { key: 'Otros productos', label: 'Otros productos' }
-  ];
+  // (categories handled via CATALOG_CATEGORIES)
 
   // Products come from products.js (Excel catalog) plus curated web-sourced items.
   const allProducts = (window.PRODUCTS || []).map((p, i) => {
     const id = String(p.id || p.code || (i + 1));
     const category = String(p.cat || p.lab || 'Utility Farma');
-    const section = String(p.section || (String(p.id || '').startsWith('uf-') ? 'Otros productos' : 'Farmacia'));
+    const section = String(p.section || (String(p.id || '').startsWith('uf-') ? 'Insumos de Seguridad Personal' : 'Farmacia'));
     const price = Number(p.price) || 0;
     const quoteOnly = !!p.quoteOnly || (price === 0 && String(p.id || '').startsWith('uf-'));
     return {
@@ -45,24 +40,38 @@
 
   const productMap = new Map(allProducts.map(p => [p.id, p]));
 
-  // Simple shortcuts used on the home page. No technical lab lists.
+  // Simple shortcuts used on the home page.
   const QUICK_LINKS = [
     { name: 'Ver todo el catálogo', icon: 'fa-pills', desc: 'Todos los productos en un solo lugar.', href: 'tienda.html', link: 'Ver productos' },
-    { name: 'Insumos médicos', icon: 'fa-stethoscope', desc: 'Equipo e insumos médicos con foto y ficha.', href: 'tienda.html?section=Insumos%20M%C3%A9dicos', link: 'Ver insumos' },
-    { name: 'Otros productos', icon: 'fa-helmet-safety', desc: 'Protección personal y más productos.', href: 'tienda.html?section=Otros%20productos', link: 'Ver otros' },
-    { name: 'Solo disponibles', icon: 'fa-circle-check', desc: 'Muestra lo que hay en existencia.', href: 'tienda.html?stock=1', link: 'Ver disponibles' }
+    { name: 'Insumos médicos', icon: 'fa-stethoscope', desc: 'Equipo e insumos médicos con foto y ficha.', href: 'tienda.html?cat=Insumos%20M%C3%A9dicos', link: 'Ver insumos' },
+    { name: 'Seguridad personal', icon: 'fa-helmet-safety', desc: 'Equipo de protección e insumos de seguridad personal.', href: 'tienda.html?cat=Insumos%20de%20Seguridad%20Personal', link: 'Ver seguridad' },
+    { name: 'Tecnología', icon: 'fa-video', desc: 'Videovigilancia y soluciones Utility Technology.', href: 'tienda.html?cat=Utility%20Technology', link: 'Ver tecnología' }
   ];
 
   // ---------- STATE ----------
   const state = {
     search: '',
-    section: 'all',
+    cat: 'all',
     onlyAvailable: false,
     sort: 'featured',
     page: 1,
     perPage: 24,
     cart: loadCart()
   };
+
+  const CATALOG_CATEGORIES = [
+    { value: 'all', label: 'Todas las categorías' },
+    { value: 'Farmacia', label: 'Farmacia' },
+    { value: 'Insumos Médicos', label: 'Insumos médicos' },
+    { value: 'Insumos de Seguridad Personal', label: 'Insumos de seguridad personal' },
+    { value: 'Pruebas de COVID', label: 'Pruebas de COVID' },
+    { value: 'Equipo de Protección COVID', label: 'Equipo de protección COVID' },
+    { value: 'Insumos de Laboratorio', label: 'Insumos de laboratorio' },
+    { value: 'Insumos Industriales', label: 'Insumos industriales' },
+    { value: 'Soluciones de Empaque', label: 'Soluciones de empaque' },
+    { value: 'Soluciones de Limpieza', label: 'Soluciones de limpieza' },
+    { value: 'Utility Technology', label: 'Utility Technology' }
+  ];
 
   // ---------- HELPERS ----------
   function $(id) { return document.getElementById(id); }
@@ -272,15 +281,19 @@
   // ---------- FILTERS / PRODUCTS ----------
   function getFilteredProducts() {
     let list = allProducts.slice();
-    if (state.section && state.section !== 'all') {
-      list = list.filter(p => p.section === state.section || p.category === state.section);
+    if (state.cat && state.cat !== 'all') {
+      if (state.cat === 'Farmacia') {
+        list = list.filter(p => !p.sourceUrl && !String(p.id).startsWith('uf-'));
+      } else {
+        list = list.filter(p => p.category === state.cat);
+      }
     }
     if (state.onlyAvailable) {
       list = list.filter(p => p.stock > 0);
     }
     if (state.search) {
       const q = normalizeText(state.search);
-      list = list.filter(p => normalizeText(`${p.name} ${p.code} ${p.category} ${p.section}`).includes(q));
+      list = list.filter(p => normalizeText(`${p.name} ${p.code} ${p.category} ${p.section || ''}`).includes(q));
     }
     if (state.sort === 'az') {
       list.sort((a,b) => a.name.localeCompare(b.name, 'es'));
@@ -314,17 +327,17 @@
     });
   }
 
-  function syncSectionUI() {
-    const sel = $('sectionSelect');
-    if (sel) sel.value = state.section || 'all';
+  function syncCatUI() {
+    const sel = $('categorySelect');
+    if (sel) sel.value = state.cat || 'all';
   }
 
-  function initSection() {
-    const sel = $('sectionSelect');
+  function initCategoryFilter() {
+    const sel = $('categorySelect');
     if (!sel) return;
-    syncSectionUI();
+    syncCatUI();
     sel.addEventListener('change', () => {
-      state.section = sel.value || 'all';
+      state.cat = sel.value || 'all';
       state.page = 1;
       renderProducts();
       renderActiveFilters();
@@ -336,7 +349,7 @@
     if (pageName() !== 'tienda.html') return;
     const params = new URLSearchParams();
     if (state.search) params.set('q', state.search);
-    if (state.section && state.section !== 'all') params.set('section', state.section);
+    if (state.cat && state.cat !== 'all') params.set('cat', state.cat);
     if (state.onlyAvailable) params.set('stock', '1');
     if (state.sort && state.sort !== 'featured') params.set('sort', state.sort);
     if (state.page > 1) params.set('page', String(state.page));
@@ -347,15 +360,21 @@
 
   function applyUrlState() {
     const q = getParam('q');
-    const section = getParam('section');
+    // support new ?cat= and legacy ?section=
+    let cat = getParam('cat') || '';
+    const legacySection = getParam('section');
+    if (!cat && legacySection) {
+      const map = { 'Otros productos': 'Insumos de Seguridad Personal', 'Insumos Médicos': 'Insumos Médicos', 'Farmacia': 'Farmacia' };
+      cat = map[legacySection] || legacySection;
+    }
     const sort = getParam('sort');
     const focus = getParam('focus');
     const pg = parseInt(getParam('page'), 10);
-    const allowedSections = new Set(['all','Farmacia','Insumos Médicos','Otros productos']);
-    state.section = allowedSections.has(section) ? section : 'all';
+    const allowed = new Set(CATALOG_CATEGORIES.map(c => c.value));
+    state.cat = allowed.has(cat) ? cat : 'all';
     state.onlyAvailable = getParam('stock') === '1';
     syncAvailabilityUI();
-    syncSectionUI();
+    syncCatUI();
     if (q) { state.search = q; const si=$('searchInput'); if(si){ si.value=q; const sc=$('searchClear'); if(sc) sc.classList.toggle('show', !!q); } }
     if (['az','za','price-asc','price-desc'].includes(sort)) {
       state.sort = sort;
@@ -369,9 +388,8 @@
     const container = $('activeFilters');
     if (!container) return;
     const pills = [];
-    if (state.section && state.section !== 'all') {
-      const label = state.section === 'Otros productos' ? 'Otros productos (protección personal)' : state.section;
-      pills.push(`<span class="filter-pill">Sección: ${escapeHtml(label)} <button type="button" data-clear="section" aria-label="Quitar sección"><i class="fa-solid fa-xmark"></i></button></span>`);
+    if (state.cat && state.cat !== 'all') {
+      pills.push(`<span class="filter-pill">Categoría: ${escapeHtml(state.cat)} <button type="button" data-clear="cat" aria-label="Quitar categoría"><i class="fa-solid fa-xmark"></i></button></span>`);
     }
     if (state.search) {
       pills.push(`<span class="filter-pill">Búsqueda: "${escapeHtml(state.search)}" <button type="button" data-clear="search" aria-label="Quitar búsqueda"><i class="fa-solid fa-xmark"></i></button></span>`);
@@ -380,8 +398,8 @@
       pills.push(`<span class="filter-pill">Solo disponibles <button type="button" data-clear="stock" aria-label="Mostrar todos"><i class="fa-solid fa-xmark"></i></button></span>`);
     }
     container.innerHTML = pills.join('');
-    container.querySelectorAll('[data-clear="section"]').forEach(b => b.addEventListener('click', () => {
-      state.section = 'all'; syncSectionUI(); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
+    container.querySelectorAll('[data-clear="cat"]').forEach(b => b.addEventListener('click', () => {
+      state.cat = 'all'; syncCatUI(); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
     }));
     container.querySelectorAll('[data-clear="search"]').forEach(b => b.addEventListener('click', () => {
       state.search = ''; const si=$('searchInput'); if(si) si.value=''; const sc=$('searchClear'); if(sc) sc.classList.remove('show'); state.page = 1; renderProducts(); renderActiveFilters(); updateShopUrl();
@@ -1113,13 +1131,13 @@ ${message}`
       state.search = '';
       state.onlyAvailable = false;
       state.sort = 'featured';
-      state.section = 'all';
+      state.cat = 'all';
       state.page = 1;
       const si=$('searchInput'); if(si) si.value='';
       const sc=$('searchClear'); if(sc) sc.classList.remove('show');
       const ss=$('sortSelect'); if(ss) ss.value='featured';
       syncAvailabilityUI();
-      syncSectionUI();
+      syncCatUI();
       renderProducts();
       renderActiveFilters();
       updateShopUrl();
@@ -1234,7 +1252,7 @@ ${message}`
       initSearch();
       initSort();
       initAvailability();
-      initSection();
+      initCategoryFilter();
       applyUrlState();
       initBackToTop();
       renderCategories();
