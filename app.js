@@ -65,7 +65,7 @@
     { value: 'Insumos Médicos', label: 'Insumos médicos' },
     { value: 'Insumos de Seguridad Personal', label: 'Insumos de seguridad personal' },
     { value: 'Pruebas rápidas de laboratorio', label: 'Pruebas rápidas de laboratorio' },
-    { value: 'Equipo de Protección COVID', label: 'Equipo de protección COVID' },
+    { value: 'Equipo de protección para la salud', label: 'Equipo de protección para la salud' },
     { value: 'Insumos de Laboratorio', label: 'Insumos de laboratorio' },
     { value: 'Insumos Industriales', label: 'Insumos industriales' },
     { value: 'Soluciones de Empaque', label: 'Soluciones de empaque' },
@@ -372,6 +372,7 @@
     const pg = parseInt(getParam('page'), 10);
     const allowed = new Set(CATALOG_CATEGORIES.map(c => c.value));
     if (cat === 'Pruebas de COVID' || cat === 'Pruebas rápidas') cat = 'Pruebas rápidas de laboratorio';
+    if (cat === 'Equipo de Protección COVID' || cat === 'Equipo de protección COVID') cat = 'Equipo de protección para la salud';
     state.cat = allowed.has(cat) ? cat : 'all';
     state.onlyAvailable = getParam('stock') === '1';
     syncAvailabilityUI();
