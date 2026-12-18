@@ -11,6 +11,12 @@
 
   // ---------- DATA / CONFIG ----------
   const FALLBACK_IMG = 'product-placeholder.svg';
+  // === CONFIGURACIÓN ===
+  // Para recibir pedidos automáticamente por correo, crea un formulario gratis en https://formspree.io
+  // y pega aquí tu endpoint (ej: 'https://formspree.io/f/xxxxxxx'). Déjalo vacío para usar solo WhatsApp/correo manual.
+  const ORDER_ENDPOINT = '';
+  const WHATSAPP_NUMBER = '528115879131';
+  const STORE_EMAIL = 'ventas@utilityfactors.com';
   // (categories handled via CATALOG_CATEGORIES)
 
   // Products come from products.js (Excel catalog) plus curated web-sourced items.
@@ -715,7 +721,7 @@
     // Also trigger mailto as backup (opens email client)
     const mailSubject = encodeURIComponent(`Nuevo pedido ${orderId} - Utility Factors`);
     const mailBody = encodeURIComponent(orderText);
-    const mailLink = `mailto:ventas@utilityfactors.com?subject=${mailSubject}&body=${mailBody}`;
+    const mailLink = `mailto:?subject=${mailSubject}&body=${mailBody}`;
 
     // Configure success message based on payment method
     const msg = $('successMessage');
@@ -780,7 +786,7 @@ Tipo de compra: ${type}
 Mensaje:
 ${message}`
     );
-    window.location.href = `mailto:ventas@utilityfactors.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
     showToast('<i class="fa-solid fa-paper-plane"></i> Abriendo tu correo para enviar el mensaje...');
     e.target.reset();
   }
